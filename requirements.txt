@@ -16,3 +16,7 @@ requests
 # Data / charts
 numpy
 plotly
+
+# Language module (Gemini + RAG)
+google-genai
+python-dotenv
