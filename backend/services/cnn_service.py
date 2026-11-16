@@ -4,6 +4,8 @@ import time
 import torch
 from PIL import Image
 from torchvision.models import ResNet18_Weights, resnet18
+import torch.nn.functional as F
+
 
 강아지_범위 = (151, 268)
 고양이_범위 = (281, 285)
@@ -46,6 +48,28 @@ def 그룹_확인():
     print("고양이 클래스:", [이름들[i] for i in range(고양이_범위[0], 고양이_범위[1] + 1)])
 
 
+def 열지도_계산(모델, 입력, 목표_인덱스):
+    저장 = {}
+
+    def 순전파_훅(모듈, 입력값, 출력값):
+        저장["활성"] = 출력값
+        출력값.register_hook(lambda 기울기: 저장.__setitem__("기울기", 기울기))
+
+    훅 = 모델.layer4.register_forward_hook(순전파_훅)
+    모델.zero_grad()
+    출력 = 모델(입력)
+    출력[0, 목표_인덱스].backward()
+    훅.remove()
+
+    가중치 = 저장["기울기"].mean(dim=(2, 3), keepdim=True)
+    지도 = F.relu((가중치 * 저장["활성"]).sum(dim=1, keepdim=True))
+    지도 = F.interpolate(지도, size=(28, 28), mode="bilinear", align_corners=False)[0, 0]
+    지도 = 지도 - 지도.min()
+    최대값 = 지도.max()
+    if 최대값 > 0:
+        지도 = 지도 / 최대값
+    return 지도.detach().numpy().tolist()
+
 def 예측(이미지: Image.Image) -> dict:
     if not _상태:
         raise RuntimeError("모델이 아직 로드되지 않았습니다. 모델_불러오기()를 먼저 호출하세요.")
@@ -73,11 +97,20 @@ def 예측(이미지: Image.Image) -> dict:
         for 값, 번호 in zip(상위_확률, 상위_번호)
     ]
 
+    if 라벨 == 라벨_불확실:
+        목표_인덱스 = int(torch.argmax(확률))
+    else:
+        시작, 끝 = 강아지_범위 if 라벨 == 라벨_강아지 else 고양이_범위
+        목표_인덱스 = 시작 + int(torch.argmax(확률[시작:끝 + 1]))
+
+    열지도 = 열지도_계산(_상태["모델"], 입력, 목표_인덱스)
+
     return {
         "라벨": 라벨,
         "신뢰도": 최고_점수,
         "그룹_점수": {라벨_강아지: 강아지_점수, 라벨_고양이: 고양이_점수},
         "상위5": 상위5,
+        "열지도": 열지도,
     }
 
 
