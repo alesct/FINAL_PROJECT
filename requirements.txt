@@ -1,0 +1,18 @@
+# Backend (FastAPI)
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Vision module (CNN + YOLO)
+pillow
+torch
+torchvision
+ultralytics
+
+# Frontend (Streamlit)
+streamlit
+requests
+
+# Data / charts
+numpy
+plotly
