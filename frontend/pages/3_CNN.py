@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
+
 백엔드_주소 = os.getenv("BACKEND_URL", "http://localhost:8000")
 예측_주소 = f"{백엔드_주소}/cnn/predict"
 샘플_폴더 = Path(__file__).resolve().parents[2] / "data" / "sample_images"
@@ -16,6 +17,7 @@ import streamlit as st
 
 st.set_page_config(page_title="CNN 이미지 분류", layout="wide")
 
+from common import 로고_표시
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -155,3 +157,6 @@ if 실행 and 바이트:
     if 결과:
         st.session_state["최근_분류"] = {"결과": 결과, "파일이름": 파일이름, "바이트": 바이트}
         결과_창(결과, 파일이름, 바이트)
+        
+
+로고_표시()

@@ -341,3 +341,32 @@ div[data-testid="stImage"] img {
   max-width: 100%;
   object-fit: contain;
 }
+
+.고정-로고 {
+    position: fixed;
+    top: 0.6rem;
+    left: 3.5rem;
+    z-index: 999991;
+    display: block;
+}
+
+.고정-로고 img {
+    display: block;
+    height: 36px;
+    width: auto;
+    border-radius: 4px;
+    transition: opacity 0.15s ease;
+}
+
+.고정-로고:hover img {
+    opacity: 0.8;
+}
+
+.푸터-팀 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.푸터-팀 a:hover {
+    text-decoration: underline;
+}
