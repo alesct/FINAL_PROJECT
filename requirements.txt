@@ -20,3 +20,7 @@ plotly
 # Language module (Gemini + RAG)
 google-genai
 python-dotenv
+
+# Data module (Salsa)
+pandas
+scikit-learn
