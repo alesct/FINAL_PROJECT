@@ -1,5 +1,18 @@
-.venv/
+# Secrets: never commit API keys
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Editor / OS clutter
 .vscode/
-.env
+Thumbs.db
+.DS_Store
