@@ -16,3 +16,5 @@ venv/
 .vscode/
 Thumbs.db
 .DS_Store
+
+data/질문_기록.csv,

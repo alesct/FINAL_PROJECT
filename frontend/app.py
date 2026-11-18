@@ -1,8 +1,11 @@
 import os
 from pathlib import Path
+from urllib.parse import quote
 
+import requests
 import streamlit as st
 
+from common import 공통_시작, 문구
 
 현재_폴더 = Path(__file__).resolve().parent
 에셋_폴더 = 현재_폴더 / "assets"
@@ -10,11 +13,14 @@ import streamlit as st
 
 백엔드_주소 = os.getenv("BACKEND_URL", "http://localhost:8000")
 깃허브_주소 = "https://github.com/alesct/FINAL_PROJECT"
+교수_깃허브_주소 = "https://github.com/ancestor9"
+학교_주소 = "경기도 남양주시 진접읍 경복대로 425"
+지도_주소 = "https://www.google.com/maps/search/?api=1&query=" + quote(학교_주소)
 
 팀원_목록 = [
-    ("알레", "2555041", "https://github.com/alesct"),
-    ("니콜", "2555039", "https://github.com/canlasnicole"),
-    ("살사", "2555047", "https://github.com/salsabilaslh"),
+    ("알레", "2555041", "alesct"),
+    ("니콜", "2555039", "canlasnicole"),
+    ("살사", "2555047", "salsabilaslh"),
 ]
 
 아이콘 = {
@@ -26,18 +32,11 @@ import streamlit as st
 }
 
 모듈_목록 = [
-    {"번호": 1, "제목": "Gemini 웹훅", "설명": "질문을 보내면 Gemini가 답을 돌려줍니다.", "경로": "pages/1_Gemini.py", "아이콘": "대화"},
-    {"번호": 2, "제목": "데이터 분석", "설명": "표 데이터에서 패턴을 찾고 결과를 예측합니다.", "경로": "pages/2_Data_ML.py", "아이콘": "막대"},
-    {"번호": 3, "제목": "CNN 분류", "설명": "사진 한 장을 보고 강아지인지 고양이인지 가려냅니다.", "경로": "pages/3_CNN.py", "아이콘": "사진"},
-    {"번호": 4, "제목": "YOLO 탐지", "설명": "사진 속 물체를 모두 찾아 상자로 표시합니다.", "경로": "pages/4_YOLO.py", "아이콘": "상자"},
-    {"번호": 5, "제목": "RAG 검색", "설명": "문서에서 근거를 찾아 답과 함께 보여줍니다.", "경로": "pages/5_RAG.py", "아이콘": "문서"},
-]
-
-흐름_단계 = [
-    ("사진 올리기", "Streamlit 화면"),
-    ("요청 보내기", "FastAPI 라우터"),
-    ("모델 돌리기", "서비스 계층"),
-    ("결과 확인하기", "라벨, 상자, 점수"),
+    {"번호": 1, "경로": "pages/1_Gemini.py", "아이콘": "대화"},
+    {"번호": 2, "경로": "pages/2_Data_ML.py", "아이콘": "막대"},
+    {"번호": 3, "경로": "pages/3_CNN.py", "아이콘": "사진"},
+    {"번호": 4, "경로": "pages/4_YOLO.py", "아이콘": "상자"},
+    {"번호": 5, "경로": "pages/5_RAG.py", "아이콘": "문서"},
 ]
 
 st.set_page_config(
@@ -46,7 +45,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-from common import  로고_html
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -57,68 +55,133 @@ def 스타일_적용():
 def 머리말_html():
     return (
         '<div class="머리말">'
-        '<div class="머리말-제목">분석 노트</div>'
-        '<p class="머리말-설명">다섯 개의 모듈이 한 화면에 모여 있습니다. 모듈을 고르고 사진이나 질문을 넣으면 결과가 바로 나옵니다.</p>'
+        f'<div class="머리말-제목">{문구("제목")}</div>'
         '</div>'
     )
 
 
 def 카드_html(모듈):
+    번호 = 모듈["번호"]
     return (
         '<div class="카드">'
-        f'<div class="카드-번호">모듈 {모듈["번호"]}</div>'
+        f'<div class="카드-번호">{문구("모듈")} {번호}</div>'
         f'<div class="카드-아이콘">{아이콘[모듈["아이콘"]]}</div>'
-        f'<div class="카드-제목">{모듈["제목"]}</div>'
-        f'<div class="카드-설명">{모듈["설명"]}</div>'
+        f'<div class="카드-제목">{문구(f"모듈{번호}제목")}</div>'
+        f'<div class="카드-설명">{문구(f"모듈{번호}설명")}</div>'
         '</div>'
     )
 
 
 def 링크_표시(경로):
     try:
-        st.page_link(경로, label="바로가기")
+        st.page_link(경로, label=문구("바로가기"))
     except Exception:
-        st.markdown('<div class="준비중">준비 중</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="준비중">{문구("준비중")}</div>', unsafe_allow_html=True)
 
 
 def 흐름_html():
+    단계_목록 = [
+        (문구("단계1"), "Streamlit · View"),
+        (문구("단계2"), "FastAPI · Controller"),
+        (문구("단계3"), "Service · Model"),
+        (문구("단계4"), 문구("단계4설명")),
+    ]
     단계들 = "".join(
         f'<div class="단계"><div class="단계-이름">{이름}</div><div class="단계-설명">{설명}</div></div>'
-        for 이름, 설명 in 흐름_단계
+        for 이름, 설명 in 단계_목록
     )
     return (
         '<div class="흐름">'
-        '<div class="흐름-제목">요청 하나가 지나가는 길<span class="표시">MVC</span></div>'
+        f'<div class="흐름-제목">{문구("흐름제목")}<span class="표시">MVC</span></div>'
         f'<div class="흐름-단계들">{단계들}</div>'
         '</div>'
     )
 
 
 def 바로가기_html():
+    상태_주소 = f"/?lang={st.session_state['언어']}&amp;night={int(st.session_state['야간'])}&amp;faq=1"
     return (
         '<div class="바로가기-줄">'
-        f'<a href="{백엔드_주소}/docs" target="_blank" rel="noopener"><span>백엔드 API 문서 열기</span><span>→</span></a>'
-        f'<a href="{깃허브_주소}" target="_blank" rel="noopener"><span>GitHub 저장소 보기</span><span>→</span></a>'
+        f'<a href="{교수_깃허브_주소}" target="_blank" rel="noopener"><span>{문구("교수저장소")}</span><span>→</span></a>'
+        f'<a href="{상태_주소}" target="_self"><span>{문구("자주묻는질문")}</span><span>→</span></a>'
         '</div>'
     )
 
 
-def 푸터_html():
-    팀 = "".join(
-        f'<span><a href="{주소}" target="_blank" rel="noopener noreferrer"><b>{이름}</b>학번 {학번}</a></span>'
-        for 이름, 학번, 주소 in 팀원_목록
-    )
+def 자주묻는질문_표시():
+    for 번호 in range(1, 5):
+        with st.expander(문구(f"질문{번호}")):
+            st.write(문구(f"답{번호}"))
+
+
+def 개인_질문_표시():
+    st.subheader(문구("개인질문제목"))
+    st.caption(문구("개인질문설명"))
+    with st.form("개인_질문_폼", clear_on_submit=True):
+        이름 = st.text_input(문구("이름라벨"), max_chars=50, key="질문_이름")
+        이메일 = st.text_input(문구("이메일라벨"), max_chars=100, key="질문_이메일")
+        질문 = st.text_area(문구("질문라벨"), max_chars=1000, key="질문_내용")
+        제출 = st.form_submit_button(문구("보내기"))
+    if not 제출:
+        return
+    if not (이름.strip() and 이메일.strip() and 질문.strip()) or "@" not in 이메일:
+        st.warning(문구("입력필요"))
+        return
+    try:
+        응답 = requests.post(
+            f"{백엔드_주소}/faq/question",
+            json={
+                "이름": 이름.strip(),
+                "이메일": 이메일.strip(),
+                "질문": 질문.strip(),
+                "언어": st.session_state["언어"],
+            },
+            timeout=20,
+        )
+        응답.raise_for_status()
+    except requests.RequestException:
+        st.error(문구("전송실패"))
+        return
+    st.success(문구("전송성공"))
+
+
+def 질문_창_열기():
+    @st.dialog(문구("자주묻는질문"), width="large")
+    def 창():
+        자주묻는질문_표시()
+        개인_질문_표시()
+
+    창()
+
+
+def 팀원_html(이름, 학번, 아이디):
     return (
-        '<div class="푸터">'
-        f'<div class="푸터-로고">{로고_html()}</div>'
-        f'<div class="푸터-팀">{팀}</div>'
-        f'<a class="푸터-깃" href="{깃허브_주소}" target="_blank" rel="noopener">GitHub</a>'
+        f'<a class="팀원" href="https://github.com/{아이디}" target="_blank" rel="noopener noreferrer" title="{이름}">'
+        f'<img src="https://github.com/{아이디}.png?size=112" alt="{이름}">'
+        f'<span>{학번}</span>'
+        '</a>'
+    )
+
+
+def 푸터_html():
+    팀 = "".join(팀원_html(이름, 학번, 아이디) for 이름, 학번, 아이디 in 팀원_목록)
+    return (
+        '<div class="바닥글">'
+        '<div class="바닥글-본문">'
+        '<div class="바닥글-학교">'
+        f'<a class="바닥글-주소" href="{지도_주소}" target="_blank" rel="noopener noreferrer">{학교_주소}</a>'
+        f'<div class="바닥글-팀">{팀}</div>'
+        '</div>'
+        '<div class="바닥글-맨아래">'
+        f'<span>© 2026 {문구("학교명")}</span>'
+        f'<a href="{깃허브_주소}" target="_blank" rel="noopener noreferrer">GitHub</a>'
+        '</div>'
         '</div>'
     )
 
 
 스타일_적용()
-로고_html()
+공통_시작()
 
 st.markdown(머리말_html(), unsafe_allow_html=True)
 
@@ -131,3 +194,7 @@ for 열, 모듈 in zip(열들, 모듈_목록):
 st.markdown(흐름_html(), unsafe_allow_html=True)
 st.markdown(바로가기_html(), unsafe_allow_html=True)
 st.markdown(푸터_html(), unsafe_allow_html=True)
+
+if st.query_params.get("faq") == "1":
+    del st.query_params["faq"]
+    질문_창_열기()

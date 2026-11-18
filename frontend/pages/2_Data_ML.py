@@ -5,6 +5,7 @@ import requests
 
 from pathlib import Path
 
+from common import 공통_시작
 
 # ==========================================
 # 1. CONFIGURATION
@@ -877,3 +878,6 @@ st.divider()
 st.caption(
     "경복대학교 | 데이터 분석 & 머신러닝 | Module 02"
 )
+
+
+공통_시작(언어_선택=False)
