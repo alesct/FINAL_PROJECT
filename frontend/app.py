@@ -7,7 +7,7 @@ import streamlit as st
 현재_폴더 = Path(__file__).resolve().parent
 에셋_폴더 = 현재_폴더 / "assets"
 스타일_파일 = 에셋_폴더 / "style.css"
-로고_파일 = 에셋_폴더 / "logo.png"
+로고_파일 = 에셋_폴더 / "kblogo.jpg"
 
 백엔드_주소 = os.getenv("BACKEND_URL", "http://localhost:8000")
 깃허브_주소 = "https://github.com/alesct/FINAL_PROJECT"
@@ -64,9 +64,8 @@ def 로고_html():
 def 머리말_html():
     return (
         '<div class="머리말">'
-        '<div class="머리말-제목">사진 한 장, 표 하나에서<br>답을 읽어내는 분석 노트</div>'
-        '<p class="머리말-설명">다섯 개의 모듈이 한 화면에 모여 있습니다. '
-        '모듈을 고르고 사진이나 질문을 넣으면 결과가 바로 나옵니다.</p>'
+        '<div class="머리말-제목">분석 노트</div>'
+        '<p class="머리말-설명">다섯 개의 모듈이 한 화면에 모여 있습니다. 모듈을 고르고 사진이나 질문을 넣으면 결과가 바로 나옵니다.</p>'
         '</div>'
     )
 

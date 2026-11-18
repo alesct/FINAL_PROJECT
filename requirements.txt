@@ -1,0 +1,11 @@
+torch
+torchvision
+ultralytics
+fastapi
+uvicorn
+python-multipart
+pillow
+numpy
+plotly
+requests
+streamlit>=1.37
