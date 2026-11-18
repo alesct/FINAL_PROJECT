@@ -1,21 +1,20 @@
-import base64
 import os
 from pathlib import Path
 
 import streamlit as st
 
+
 현재_폴더 = Path(__file__).resolve().parent
 에셋_폴더 = 현재_폴더 / "assets"
 스타일_파일 = 에셋_폴더 / "style.css"
-로고_파일 = 에셋_폴더 / "kblogo.jpg"
 
 백엔드_주소 = os.getenv("BACKEND_URL", "http://localhost:8000")
 깃허브_주소 = "https://github.com/alesct/FINAL_PROJECT"
 
 팀원_목록 = [
-    ("알레", "2555041"),
-    ("니콜", "2555039"),
-    ("살사", "2555047"),
+    ("알레", "2555041", "https://github.com/alesct"),
+    ("니콜", "2555039", "https://github.com/canlasnicole"),
+    ("살사", "2555047", "https://github.com/salsabilaslh"),
 ]
 
 아이콘 = {
@@ -35,9 +34,9 @@ import streamlit as st
 ]
 
 흐름_단계 = [
-    ("사진 올리기", "Streamlit 화면 (View)"),
-    ("요청 보내기", "FastAPI 라우터 (Controller)"),
-    ("모델 돌리기", "서비스 계층 (Model)"),
+    ("사진 올리기", "Streamlit 화면"),
+    ("요청 보내기", "FastAPI 라우터"),
+    ("모델 돌리기", "서비스 계층"),
     ("결과 확인하기", "라벨, 상자, 점수"),
 ]
 
@@ -47,18 +46,12 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+from common import  로고_html
 
 def 스타일_적용():
     if 스타일_파일.exists():
         css = 스타일_파일.read_text(encoding="utf-8")
         st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
-
-
-def 로고_html():
-    if 로고_파일.exists():
-        데이터 = base64.b64encode(로고_파일.read_bytes()).decode("ascii")
-        return f'<img src="data:image/png;base64,{데이터}" alt="경복대학교">'
-    return '<span class="로고-글자">경복대학교</span>'
 
 
 def 머리말_html():
@@ -111,7 +104,10 @@ def 바로가기_html():
 
 
 def 푸터_html():
-    팀 = "".join(f"<span><b>{이름}</b>학번 {학번}</span>" for 이름, 학번 in 팀원_목록)
+    팀 = "".join(
+        f'<span><a href="{주소}" target="_blank" rel="noopener noreferrer"><b>{이름}</b>학번 {학번}</a></span>'
+        for 이름, 학번, 주소 in 팀원_목록
+    )
     return (
         '<div class="푸터">'
         f'<div class="푸터-로고">{로고_html()}</div>'
@@ -122,6 +118,7 @@ def 푸터_html():
 
 
 스타일_적용()
+로고_html()
 
 st.markdown(머리말_html(), unsafe_allow_html=True)
 
