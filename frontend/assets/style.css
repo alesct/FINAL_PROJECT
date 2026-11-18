@@ -46,10 +46,21 @@ footer, #MainMenu {
 }
 
 .머리말 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0;
   padding: 1rem 0 2.2rem;
+  text-align: center;
 }
 
 .머리말-제목 {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  text-align: center;
   font-family: var(--명조);
   font-weight: 800;
   font-size: clamp(2rem, 4.4vw, 3.3rem);
@@ -58,8 +69,14 @@ footer, #MainMenu {
 }
 
 .머리말-설명 {
-  max-width: 34rem;
-  margin: 1.1rem 0 0;
+   width: 100%;
+  max-width: 640px;
+  margin: 0.6rem auto 0;
+  padding: 0;
+  transform: none;
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
   color: var(--흐린글씨);
   font-size: 1.05rem;
   line-height: 1.75;
@@ -311,4 +328,45 @@ footer, #MainMenu {
   .바로가기-줄 {
     grid-template-columns: 1fr;
   }
+}
+
+.block-container {
+  padding-top: 2rem;
+  padding-bottom: 1rem;
+}
+
+div[data-testid="stImage"] img {
+  max-height: 48vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.고정-로고 {
+    position: fixed;
+    top: 0.6rem;
+    left: 3.5rem;
+    z-index: 999991;
+    display: block;
+}
+
+.고정-로고 img {
+    display: block;
+    height: 36px;
+    width: auto;
+    border-radius: 4px;
+    transition: opacity 0.15s ease;
+}
+
+.고정-로고:hover img {
+    opacity: 0.8;
+}
+
+.푸터-팀 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.푸터-팀 a:hover {
+    text-decoration: underline;
 }
