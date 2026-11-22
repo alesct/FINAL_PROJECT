@@ -130,24 +130,40 @@ div[data-testid="stTabs"] button[aria-selected="true"] {
     border-bottom-color: var(--accent);
 }
 
+/* BUTTON STYLE */
 div.stButton > button,
 div[data-testid="stFormSubmitButton"] > button,
-[data-testid="stDownloadButton"] > button {
-    background: var(--ink);
-    color: var(--white);
-    border: 1.5px solid var(--ink);
+div[data-testid="stDownloadButton"] > button {
+    background-color: var(--ink) !important;
+    color: var(--white) !important;
+    border: 1.5px solid var(--ink) !important;
     border-radius: 7px;
     font-family: var(--sans);
     font-weight: 600;
-    transition: background-color 0.2s ease;
+    transition: all 0.2s ease;
 }
 
+/* BUTTON TEXT */
+div.stButton > button p,
+div[data-testid="stFormSubmitButton"] > button p,
+div[data-testid="stDownloadButton"] > button p {
+    color: var(--white) !important;
+}
+
+/* BUTTON HOVER */
 div.stButton > button:hover,
 div[data-testid="stFormSubmitButton"] > button:hover,
-[data-testid="stDownloadButton"] > button:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--ink);
+div[data-testid="stDownloadButton"] > button:hover {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: var(--white) !important;
+}
+
+/* BUTTON TEXT HOVER */
+div.stButton > button:hover p,
+div[data-testid="stFormSubmitButton"] > button:hover p,
+div[data-testid="stDownloadButton"] > button:hover p {
+    color: var(--white) !important;
 }
 
 div[data-testid="stForm"] {
@@ -289,11 +305,10 @@ if dataset == "타이타닉 분석":
             f"{survival_rate:.1f}%"
         )
 
-        tab1, tab2, tab3, tab4 = st.tabs([
+        tab1, tab2, tab3= st.tabs([
             "데이터 탐색",
             "모델 비교",
-            "생존 예측",
-            "테스트 데이터"
+            "생존 예측"
         ])
 
         # ----------------------------------
@@ -334,6 +349,9 @@ if dataset == "타이타닉 분석":
                     use_container_width=True
                 )
 
+                with st.expander("차트 해석 보기"):
+                    st.info("전체 승객 중 사망자는 61.6%, 생존자는 38.4%로 나타났습니다. 생존자보다 사망자가 더 많았습니다.")
+
             with right:
                 gender_survival = (
                     titanic.groupby(
@@ -365,6 +383,9 @@ if dataset == "타이타닉 분석":
                     fig,
                     use_container_width=True
                 )
+
+                with st.expander("차트 해석 보기"):
+                    st.info("여성 승객은 생존자가 사망자보다 많았지만, 남성 승객은 사망자가 생존자보다 훨씬 많았습니다. 성별에 따라 생존 결과에 큰 차이가 나타났습니다.")
 
             left, right = st.columns(2)
 
@@ -400,17 +421,42 @@ if dataset == "타이타닉 분석":
                     use_container_width=True
                 )
 
+                with st.expander("차트 해석 보기"):
+                    st.info("3등석 승객의 사망자 수가 가장 많았습니다. 1등석 승객은 생존자가 사망자보다 많았으며, 객실 등급에 따라 생존 결과에 차이가 나타났습니다.")
+
             with right:
-                fig = px.histogram(
-                    titanic,
-                    x="Age",
+                age_survival = titanic.copy()
+                age_survival["Age Group"] = pd.cut(
+                    age_survival["Age"],
+                    bins=[0, 10, 20, 30, 40, 50, 60, 70, 80],
+                    labels=["0-10", "10-20", "20-30", "30-40", "40-50", "50-60", "60-70", "70-80"]
+                )
+
+                age_survival = age_survival.groupby(
+                    ["Age Group", "Survived"],
+                    observed=False
+                ).size().reset_index(name="인원")
+
+                age_survival["Survived"] = age_survival["Survived"].map({
+                    0: "사망",
+                    1: "생존"
+                })
+
+                fig = px.line(
+                    age_survival,
+                    x="Age Group",
+                    y="인원",
                     color="Survived",
-                    nbins=25,
-                    barmode="overlay",
-                    title="연령별 승객 분포",
+                    markers=True,
+                    title="연령대별 생존 및 사망 승객 수",
                     labels={
-                        "Age": "나이",
+                        "Age Group": "연령대",
+                        "인원": "승객 수",
                         "Survived": "생존 여부"
+                    },
+                    color_discrete_map={
+                        "사망": "#0066CC",
+                        "생존": "#80C4FF"
                     }
                 )
 
@@ -418,6 +464,9 @@ if dataset == "타이타닉 분석":
                     fig,
                     use_container_width=True
                 )
+
+                with st.expander("차트 해석 보기"):
+                    st.info("승객은 주로 20~40대 연령대에 분포했습니다. 다양한 연령대의 승객이 탑승했으며, 연령에 따른 생존 패턴을 추가적으로 분석할 수 있습니다.")
 
             st.subheader("승객 데이터")
 
@@ -447,10 +496,7 @@ if dataset == "타이타닉 분석":
 
             st.subheader("머신러닝 모델 성능 비교")
 
-            if st.button(
-                "모델 분석 결과 불러오기",
-                key="titanic_models"
-            ):
+            if "titanic_results" not in st.session_state:
                 st.session_state["titanic_results"] = (
                     get_api_data("/titanic/models")
                 )
@@ -570,24 +616,72 @@ if dataset == "타이타닉 분석":
                         timeout=30
                     )
 
-                    response.raise_for_status()
                     prediction = response.json()
+                    probability = prediction["probability"]
 
-                    if prediction["survived"]:
-                        st.success(
-                            "생존 예측 결과: 생존"
+                    # ----------------------------------
+                    # PREDICTION RESULT
+                    # ----------------------------------
+
+                    st.markdown("##### 예측 결과")
+
+                    result_color = "#2E7D32" if prediction["survived"] else "#D32F2F"
+                    result_bg = "#EAF5EC" if prediction["survived"] else "#FDECEC"
+                    result_title = "생존" if prediction["survived"] else "생존하지 못함"
+                    result_message = "생존할 것으로 예측되었습니다." if prediction["survived"] else "생존하지 못할 것으로 예측되었습니다."
+
+                    col1, col2 = st.columns([1, 1], gap="medium")
+
+                    with col1:
+                        st.markdown(
+                            f"""
+                            <div style="
+                                background-color:{result_bg};
+                                border-left:6px solid {result_color};
+                                border-radius:12px;
+                                padding:20px 25px;
+                                height:160px;
+                                box-sizing:border-box;
+                                display:flex;
+                                flex-direction:column;
+                                justify-content:center;
+                            ">
+                                <div style="color:{result_color};font-size:12px;font-weight:600;margin-bottom:8px;">
+                                    생존 예측 결과
+                                </div>
+                                <div style="color:{result_color};font-size:28px;font-weight:800;margin-bottom:8px;">
+                                    {result_title}
+                                </div>
+                                <div style="color:#0E3B43;font-size:14px;">
+                                    {result_message}
+                                </div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True
                         )
-                    else:
-                        st.error(
-                            "생존 예측 결과: 사망"
+
+                        st.markdown(
+                            """
+                            <div style="margin-top:15px;margin-bottom:30px;color:#78949A;font-size:12px;">
+                                예측 결과는 입력된 승객 정보와 학습된 머신러닝 모델을 기반으로 합니다.
+                            </div>
+                            """,
+                            unsafe_allow_html=True
                         )
 
-                    st.metric(
-                        "예측 신뢰도",
-                        f"{prediction['probability']:.2f}%"
-                    )
-
-                    st.write(prediction["result"])
+                    with col2:
+                        st.markdown(
+                            f"""
+                            <div style="background-color:#FFFFFF;border:1px solid #0E3B43;border-top:3px solid #F28E2B;border-radius:12px;padding:20px 25px;height:160px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;">
+                                <div style="color:#0E3B43;font-size:12px;margin-bottom:10px;">예측 신뢰도</div>
+                                <div style="color:#0E3B43;font-size:32px;font-weight:800;margin-bottom:20px;">{probability:.2f}%</div>
+                                <div style="width:100%;height:8px;background-color:#E5EAE8;border-radius:10px;overflow:hidden;">
+                                    <div style="width:{min(max(probability, 0), 100)}%;height:100%;background-color:#0E3B43;border-radius:10px;"></div>
+                                </div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
 
                 except requests.exceptions.RequestException as e:
                     st.error(f"예측 요청 오류: {e}")
@@ -596,17 +690,10 @@ if dataset == "타이타닉 분석":
         # TEST DATASET PREDICTIONS
         # ----------------------------------
 
-        with tab4:
-
             st.subheader("테스트 데이터 예측 결과")
 
-            if st.button(
-                "테스트 데이터 예측 불러오기",
-                key="titanic_test"
-            ):
-                st.session_state["titanic_test"] = (
-                    get_api_data("/titanic/models")
-                )
+            if "titanic_test" not in st.session_state:
+                st.session_state["titanic_test"] = get_api_data("/titanic/models")
 
             test_results = st.session_state.get(
                 "titanic_test"
@@ -658,6 +745,24 @@ else:
         "머신러닝으로 영화 평점을 예측합니다."
     )
 
+    if "movielens_eda" not in st.session_state:
+        st.session_state["movielens_eda"] = get_api_data("/movielens/eda")
+
+    eda = st.session_state.get("movielens_eda")
+
+    if eda:
+
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric("전체 영화", f"{eda['total_movies']:,}편")
+        col2.metric("전체 평점", f"{eda['total_ratings']:,}개")
+        col3.metric("전체 사용자", f"{eda['total_users']:,}명")
+        col4.metric("평균 평점", f"{eda['average_rating']:.2f}")
+
+    else:
+        st.info(
+            "버튼을 눌러 MovieLens 분석 결과를 불러오세요."
+        )
+
     tab1, tab2 = st.tabs([
         "데이터 탐색",
         "평점 예측 모델"
@@ -670,109 +775,87 @@ else:
     with tab1:
 
         st.subheader("MovieLens 데이터 분석")
+            
+        left, right = st.columns(2)
 
-        if st.button(
-            "MovieLens 데이터 분석 불러오기",
-            key="movielens_eda"
-        ):
-            st.session_state["movielens_eda"] = (
-                get_api_data("/movielens/eda")
+        with left:
+
+            rating_df = pd.DataFrame(
+                eda["rating_distribution"]
             )
 
-        eda = st.session_state.get("movielens_eda")
-
-        if eda:
-
-            col1, col2, col3, col4 = st.columns(4)
-
-            col1.metric(
-                "전체 영화",
-                f"{eda['total_movies']:,}편"
+            fig = px.bar(
+                rating_df,
+                x="Rating",
+                y="Count",
+                title="평점 분포",
+                labels={
+                    "Rating": "평점",
+                    "Count": "평가 수"
+                }
             )
 
-            col2.metric(
-                "전체 평점",
-                f"{eda['total_ratings']:,}개"
+            st.plotly_chart(
+                fig,
+                use_container_width=True
             )
 
-            col3.metric(
-                "전체 사용자",
-                f"{eda['total_users']:,}명"
-            )
-
-            col4.metric(
-                "평균 평점",
-                f"{eda['average_rating']:.2f}"
-            )
-
-            left, right = st.columns(2)
-
-            with left:
-
-                rating_df = pd.DataFrame(
-                    eda["rating_distribution"]
+            with st.expander("차트 해석 보기"):
+                st.info(
+                    "영화 평점 분포를 살펴보면 4점 평가가 가장 많았으며, "
+                    "5점 평가도 높은 비중을 차지했습니다. "
+                    "반면 1점과 2점 평가는 상대적으로 적게 나타났습니다. "
+                    "이를 통해 사용자들이 영화에 전반적으로 긍정적인 평가를 "
+                    "내리는 경향을 확인할 수 있습니다."
                 )
 
-                fig = px.bar(
-                    rating_df,
-                    x="Rating",
-                    y="Count",
-                    title="평점 분포",
-                    labels={
-                        "Rating": "평점",
-                        "Count": "평가 수"
-                    }
-                )
+        with right:
 
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
-
-            with right:
-
-                genre_df = pd.DataFrame(
-                    eda["genre_counts"]
-                )
-
-                genre_df = genre_df.sort_values(
-                    "Count",
-                    ascending=True
-                )
-
-                fig = px.bar(
-                    genre_df,
-                    x="Count",
-                    y="Genres",
-                    orientation="h",
-                    title="영화 장르별 분포",
-                    labels={
-                        "Genres": "장르",
-                        "Count": "영화 수"
-                    }
-                )
-
-                st.plotly_chart(
-                    fig,
-                    use_container_width=True
-                )
-
-            st.subheader("평점이 높은 영화 TOP 10")
-
-            top_movies = pd.DataFrame(
-                eda["top_movies"]
+            genre_df = pd.DataFrame(
+                eda["genre_counts"]
             )
 
-            st.dataframe(
-                top_movies,
-                use_container_width=True,
-                hide_index=True
+            genre_df = genre_df.sort_values(
+                "Count",
+                ascending=True
             )
 
-        else:
-            st.info(
-                "버튼을 눌러 MovieLens 분석 결과를 불러오세요."
+            fig = px.bar(
+                genre_df,
+                x="Count",
+                y="Genres",
+                orientation="h",
+                title="영화 장르별 분포",
+                labels={
+                    "Genres": "장르",
+                    "Count": "영화 수"
+                }
             )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+            with st.expander("차트 해석 보기"):
+                st.info(
+                    "영화 장르별 분포를 살펴보면 Drama 장르가 가장 많았으며, "
+                    "Comedy가 그 뒤를 이었습니다. Action과 Thriller 장르도 "
+                    "비교적 높은 비중을 차지했습니다. 반면 Film-Noir, Fantasy, "
+                    "Western 등의 장르는 상대적으로 적은 수의 영화가 포함되어 있습니다."
+                )
+
+        st.subheader("평점이 높은 영화 TOP 10")
+
+        top_movies = pd.DataFrame(
+            eda["top_movies"]
+        )
+
+        st.dataframe(
+            top_movies,
+            use_container_width=True,
+            hide_index=True
+        )
 
     # ----------------------------------
     # MOVIELENS MODEL
@@ -782,15 +865,12 @@ else:
 
         st.subheader("영화 평점 예측 모델")
 
-        st.write(
+        st.caption(
             "Ridge Regression을 사용하여 "
             "사용자와 영화 특성에 따른 평점을 예측합니다."
         )
 
-        if st.button(
-            "예측 모델 실행하기",
-            key="movielens_model"
-        ):
+        if "movielens_model" not in st.session_state:
             st.session_state["movielens_model"] = (
                 get_api_data("/movielens/model")
             )
@@ -801,26 +881,56 @@ else:
 
         if model:
 
-            st.success(
-                f"사용 모델: {model['model_name']}"
+            col1, col2, col3 = st.columns(3, gap="medium")
+
+            with col1:
+                st.metric("MAE", f"{model['mae']:.4f}")
+
+            with col2:
+                st.metric("RMSE", f"{model['rmse']:.4f}")
+
+            with col3:
+                st.metric("R² Score", f"{model['r2']:.4f}")
+
+            with st.expander("모델 성능 지표 해석 보기"):
+                st.info("""
+                **MAE (Mean Absolute Error)**  
+                실제 평점과 예측 평점의 평균적인 차이를 나타냅니다.
+                현재 MAE는 약 0.75점으로, 예측값이 실제 평점과 평균적으로 약 0.75점 차이가 납니다.
+
+                **RMSE (Root Mean Squared Error)**  
+                큰 예측 오차에 더 큰 페널티를 부여하는 지표입니다.
+                MAE보다 RMSE가 높다는 것은 일부 예측에서 상대적으로 큰 오차가 발생했음을 의미합니다.
+
+                **R² Score**  
+                모델이 데이터의 변동성을 얼마나 설명하는지 나타냅니다.
+                현재 R² Score는 0.2816으로, 평점 데이터 변동의 약 28.16%를 설명합니다.
+                """)
+
+            st.markdown("###### 모델 평가 결과")
+
+            st.write(
+                "평균 예측 오차는 약 0.75점이며, "
+                "데이터 변동성의 약 28.16%를 설명합니다. "
+                "기본적인 평점 예측은 가능하지만, "
+                "추가적인 특성이나 다른 모델을 활용한 "
+                "성능 개선이 필요합니다."
             )
 
-            col1, col2, col3 = st.columns(3)
+            st.write("")
 
-            col1.metric(
-                "MAE",
-                f"{model['mae']:.4f}"
-            )
+            st.subheader("실제 평점과 예측 평점 비교")
 
-            col2.metric(
-                "RMSE",
-                f"{model['rmse']:.4f}"
-            )
+            if model["r2"] >= 0.7:
+                st.success(
+                    "모델의 예측 성능이 우수합니다."
+                )
 
-            col3.metric(
-                "R² Score",
-                f"{model['r2']:.4f}"
-            )
+            elif model["r2"] >= 0.4:
+                st.warning(
+                    "모델이 어느 정도 패턴을 학습했지만 "
+                    "예측 성능 개선이 필요합니다."
+                )
 
             col1, col2 = st.columns(2)
 
@@ -846,13 +956,69 @@ else:
                 labels={
                     "Actual Rating": "실제 평점",
                     "Predicted Rating": "예측 평점"
-                }
+                },
+                range_x=[0.5, 5.5],
+                range_y=[0.5, 5.5],
+                opacity=0.7
+            )
+
+            # 이상적인 예측선 (실제값 = 예측값)
+            fig.add_shape(
+                type="line",
+                x0=1,
+                y0=1,
+                x1=5,
+                y1=5,
+                line=dict(
+                    color="#F28E2B",
+                    width=3,
+                    dash="dash"
+                )
+            )
+
+            fig.update_layout(
+                height=500,
+                plot_bgcolor="#FFFFFF",
+                paper_bgcolor="#FFFFFF",
+                font=dict(
+                    family="IBM Plex Sans KR",
+                    color="#0E3B43"
+                ),
+                title=dict(
+                    font=dict(size=20)
+                ),
+                xaxis=dict(
+                    title="실제 평점",
+                    range=[0.5, 5.5],
+                    tickvals=[1, 2, 3, 4, 5],
+                    gridcolor="#E5EAE8",
+                    zeroline=False
+                ),
+                yaxis=dict(
+                    title="예측 평점",
+                    range=[0.5, 5.5],
+                    tickvals=[1, 2, 3, 4, 5],
+                    gridcolor="#E5EAE8",
+                    zeroline=False
+                ),
+                margin=dict(
+                    l=50,
+                    r=30,
+                    t=60,
+                    b=50
+                )
             )
 
             st.plotly_chart(
                 fig,
                 use_container_width=True
             )
+
+            st.caption(
+                "주황색 점선은 이상적인 예측값을 나타냅니다. "
+                "점들이 점선에 가까울수록 예측 정확도가 높습니다."
+            )
+            st.write("")
 
             st.subheader("예측 결과 비교")
 
