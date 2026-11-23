@@ -17,6 +17,10 @@ requests
 numpy
 plotly
 
+# Data analysis / ML module
+pandas
+scikit-learn
+
 # Language module (Gemini + RAG)
 google-genai
 python-dotenv
