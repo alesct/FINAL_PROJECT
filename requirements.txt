@@ -1,3 +1,7 @@
+# PyTorch: use the CPU-only build (the default GPU build is several GB
+# and too large for Streamlit Community Cloud's free tier)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Backend (FastAPI)
 fastapi
 uvicorn[standard]
