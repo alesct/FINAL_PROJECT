@@ -17,6 +17,7 @@ import streamlit as st
 
 st.set_page_config(page_title="CNN 이미지 분류", layout="wide")
 
+from common import 공통_시작
 from common import 로고_표시
 
 def 스타일_적용():
@@ -160,3 +161,4 @@ if 실행 and 바이트:
         
 
 로고_표시()
+공통_시작(언어_선택=False)
