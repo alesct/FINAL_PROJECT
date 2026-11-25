@@ -6,6 +6,7 @@ from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -32,6 +33,24 @@ def 질문_저장(이름, 이메일, 질문, 언어):
         작성기.writerow(
             [datetime.now().isoformat(timespec="seconds"), 안전_셀(이름), 안전_셀(이메일), 언어, 안전_셀(질문)]
         )
+
+
+def 자동_답변_요청(이름, 이메일, 질문, 언어):
+    """n8n 워크플로우에 질문을 넘긴다. n8n이 Gemini 답변을 방문자에게 메일로 보낸다."""
+    주소 = os.getenv("N8N_FAQ_WEBHOOK_URL", "").strip()
+    if not 주소:
+        return False
+    try:
+        응답 = requests.post(
+            주소,
+            json={"name": 이름, "email": 이메일, "question": 질문, "language": 언어},
+            timeout=10,
+        )
+        응답.raise_for_status()
+    except requests.RequestException as 오류:
+        로그.warning("n8n 자동 답변 요청 실패: %s", 오류)
+        return False
+    return True
 
 
 def 메일_보내기(이름, 이메일, 질문, 언어):
@@ -61,4 +80,9 @@ def 질문_처리(이름, 이메일, 질문, 언어):
     이름 = 한_줄(이름)
     이메일 = 한_줄(이메일)
     질문_저장(이름, 이메일, 질문, 언어)
-    return {"저장": True, "메일": 메일_보내기(이름, 이메일, 질문, 언어)}
+
+    # 1순위: n8n 자동 답변 (n8n이 팀에도 BCC로 보냄)
+    # 2순위: n8n에 닿지 못하면 기존처럼 팀에게 질문 메일
+    자동_답변 = 자동_답변_요청(이름, 이메일, 질문, 언어)
+    메일 = True if 자동_답변 else 메일_보내기(이름, 이메일, 질문, 언어)
+    return {"저장": True, "메일": 메일, "자동_답변": 자동_답변}
