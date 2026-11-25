@@ -192,8 +192,21 @@ textarea {
   border-radius: 10px;
 }
 
-[data-testid="stProgress"] > div > div {
-  background: var(--page-accent);
+[data-testid="stProgress"],
+[data-testid="stProgress"] * {
+  background: transparent !important;
+  color: var(--text);
+}
+
+[data-testid="stProgress"] [data-baseweb="progress-bar"] > div {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt) !important;
+}
+
+[data-testid="stProgress"] [data-baseweb="progress-bar"] > div > div {
+  border-radius: 999px;
+  background: var(--page-accent) !important;
 }
 
 [data-testid="stToggle"] [role="switch"][aria-checked="true"] {

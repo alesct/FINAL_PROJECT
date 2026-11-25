@@ -808,27 +808,104 @@ footer,
 
 .mvc-chip {
   position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
+  right: 24px;
+  bottom: 24px;
   z-index: 999990;
-  outline: none;
+}
+
+.mvc-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mvc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
+  cursor: default;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mvc-toggle:checked ~ .mvc-backdrop {
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .mvc-chip-button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 1.15rem 0.6rem 0.9rem;
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 104px;
+  height: 46px;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
-  box-shadow: 0 8px 22px var(--shadow);
+  box-shadow: 0 4px 14px var(--shadow), 0 1px 3px var(--shadow);
   color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.mvc-chip-button:hover {
+  border-color: var(--text-muted);
+  box-shadow: 0 8px 20px var(--shadow), 0 2px 6px var(--shadow);
+  transform: translateY(-2px);
+}
+
+.mvc-chip-button:active {
+  transform: translateY(0);
+}
+
+.mvc-toggle:focus-visible ~ .mvc-chip-button {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.mvc-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  transition: opacity 0.2s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mvc-face--close {
+  font-size: 1.15rem;
+  letter-spacing: 0;
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.mvc-toggle:checked ~ .mvc-chip-button {
+  width: 46px;
+}
+
+.mvc-toggle:checked ~ .mvc-chip-button .mvc-face--open {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.mvc-toggle:checked ~ .mvc-chip-button .mvc-face--close {
+  opacity: 1;
+  transform: rotate(0) scale(1);
 }
 
 .mvc-dots {
@@ -847,35 +924,40 @@ footer,
 .mvc-dots i:nth-child(2) { background: var(--green); }
 .mvc-dots i:nth-child(3) { background: var(--blue); }
 
-.mvc-chip:hover .mvc-chip-button,
-.mvc-chip:focus-within .mvc-chip-button {
-  border-color: var(--text-muted);
-  transform: translateY(-2px);
-}
-
 .mvc-panel {
   position: absolute;
   right: 0;
   bottom: calc(100% + 12px);
-  width: min(340px, calc(100vw - 2.5rem));
+  z-index: 1;
+  width: min(340px, calc(100vw - 48px));
   padding: 1.1rem 1.15rem 1.15rem;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: 0 16px 36px var(--shadow);
+  border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+  border-radius: 16px;
+  background: var(--mvc-glass-bg, var(--surface));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px var(--shadow), 0 2px 6px var(--shadow);
   color: var(--text);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transform: translateY(8px) scale(0.97);
+  transform: translateY(10px) scale(0.95);
   transform-origin: bottom right;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.35s;
 }
 
-.mvc-chip:hover .mvc-panel,
-.mvc-chip:focus-within .mvc-panel {
+.mvc-toggle:checked ~ .mvc-panel {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  transition:
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
 }
 
 .mvc-intro {
@@ -893,7 +975,7 @@ footer,
   gap: 0.8rem;
   margin-top: 0.5rem;
   padding: 0.6rem 0.75rem;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--surface-alt);
 }
 

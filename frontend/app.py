@@ -63,6 +63,12 @@ def 기본_주소():
     return f"/?lang={st.session_state['언어']}&amp;night={int(st.session_state['야간'])}"
 
 
+def 페이지_주소(모듈):
+    파일명 = 모듈["경로"].replace("pages/", "").replace(".py", "")
+    페이지명 = 파일명.split("_", 1)[1]
+    return f"/{페이지명}?lang={st.session_state['언어']}&amp;night={int(st.session_state['야간'])}"
+
+
 def 머리말_html():
     부제 = 문구("팀소개부제").replace("{", "<span>").replace("}", "</span>")
     라벨1 = escape(문구("모달제목1"))
@@ -113,7 +119,7 @@ def 머리말_html():
 def 카드_html(모듈):
     번호 = 모듈["번호"]
     return (
-        f'<a class="카드 카드-링크 카드--{모듈["강조"]}" href="{모듈["경로"].replace("pages/", "/").replace(".py", "")}" target="_self">'
+        f'<a class="카드 카드-링크 카드--{모듈["강조"]}" href="{페이지_주소(모듈)}" target="_self">'
         f'<div class="카드-번호">{문구("모듈")} {번호}</div>'
         f'<div class="카드-아이콘">{아이콘[모듈["아이콘"]]}</div>'
         f'<div class="카드-제목">{모듈["이름"]}</div>'
@@ -338,13 +344,18 @@ def MVC_말풍선_html():
     )
     return (
         '<div class="mvc-chip">'
-        '<button type="button" class="mvc-chip-button">'
-        '<span class="mvc-dots"><i></i><i></i><i></i></span>MVC'
-        '</button>'
-        '<div class="mvc-panel" role="tooltip">'
+        '<input type="checkbox" id="mvc-toggle" class="mvc-toggle" aria-label="MVC">'
+        '<label for="mvc-toggle" class="mvc-backdrop" aria-hidden="true"></label>'
+        '<div class="mvc-panel">'
         f'<p class="mvc-intro">{문구("MVC한줄")}</p>'
         f'{행}'
         '</div>'
+        '<label for="mvc-toggle" class="mvc-chip-button">'
+        '<span class="mvc-face mvc-face--open">'
+        '<span class="mvc-dots"><i></i><i></i><i></i></span>MVC'
+        '</span>'
+        '<span class="mvc-face mvc-face--close" aria-hidden="true">✕</span>'
+        '</label>'
         '</div>'
     )
 
