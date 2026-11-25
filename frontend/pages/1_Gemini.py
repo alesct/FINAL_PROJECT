@@ -80,5 +80,3 @@ if st.button("질문 보내기", type="primary", disabled=not 질문.strip()):
         st.caption(f"모델: {결과['모델']}")
         
 로고_표시()
-
-공통_시작(언어_선택=False)
