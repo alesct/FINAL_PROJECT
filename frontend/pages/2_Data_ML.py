@@ -20,196 +20,6 @@ API_URL = "http://127.0.0.1:8000/api"
 
 
 # ==========================================
-# 2. THEME & CSS
-# ==========================================
-
-st.markdown("""
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Myeongjo:wght@700;800&display=swap');
-
-:root {
-    --ink: #0E3B43;
-    --paper: #EDF2F0;
-    --white: #FFFFFF;
-    --line: #C9D6D2;
-    --accent: #F28E2B;
-    --muted: #4F666B;
-    --serif: "Nanum Myeongjo", "Noto Serif KR", serif;
-    --sans: "IBM Plex Sans KR", "Noto Sans KR", "Malgun Gothic", sans-serif;
-}
-
-.stApp {
-    background-color: var(--paper);
-    background-image:
-        linear-gradient(rgba(14, 59, 67, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(14, 59, 67, 0.07) 1px, transparent 1px);
-    background-size: 28px 28px;
-    color: var(--ink);
-}
-
-html, body, .stApp, .stMarkdown, p, li, label, button, input, textarea,
-[data-testid="stMetricLabel"], [data-testid="stCaptionContainer"] {
-    font-family: var(--sans);
-}
-
-h1, h2, h3, [data-testid="stMetricValue"] {
-    font-family: var(--serif);
-    font-weight: 800;
-    color: var(--ink);
-}
-
-header[data-testid="stHeader"] {
-    background: transparent;
-}
-
-footer, #MainMenu {
-    visibility: hidden;
-}
-
-.block-container {
-    max-width: 1200px;
-    padding-top: 2.5rem;
-    padding-bottom: 3rem;
-}
-
-.hero {
-    background: var(--ink);
-    padding: 2rem 2.2rem;
-    border-radius: 10px 10px 0 0;
-    border-top: 5px solid var(--accent);
-    color: var(--white);
-    margin-bottom: 1.8rem;
-}
-
-.hero h1 {
-    font-family: var(--serif);
-    color: var(--white);
-    font-size: clamp(2rem, 4vw, 2.7rem);
-    line-height: 1.35;
-    margin: 0.45rem 0 0.65rem;
-}
-
-.hero p {
-    color: #D5E3DF;
-    font-size: 0.98rem;
-    line-height: 1.75;
-    margin-bottom: 0;
-}
-
-.section-label {
-    color: var(--accent);
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 2px;
-}
-
-div[data-testid="stMetric"] {
-    background: var(--white);
-    padding: 1rem 1.1rem;
-    border: 1.5px solid var(--ink);
-    border-top: 4px solid var(--accent);
-    border-radius: 9px;
-}
-
-div[data-testid="stMetricLabel"] {
-    color: var(--muted);
-}
-
-div[data-testid="stMetricValue"] {
-    color: var(--ink);
-}
-
-div[data-testid="stTabs"] button {
-    color: var(--ink);
-    font-family: var(--sans);
-    font-weight: 600;
-}
-
-div[data-testid="stTabs"] button[aria-selected="true"] {
-    color: var(--ink);
-    border-bottom-color: var(--accent);
-}
-
-/* BUTTON STYLE */
-div.stButton > button,
-div[data-testid="stFormSubmitButton"] > button,
-div[data-testid="stDownloadButton"] > button {
-    background-color: var(--ink) !important;
-    color: var(--white) !important;
-    border: 1.5px solid var(--ink) !important;
-    border-radius: 7px;
-    font-family: var(--sans);
-    font-weight: 600;
-    transition: all 0.2s ease;
-}
-
-/* BUTTON TEXT */
-div.stButton > button p,
-div[data-testid="stFormSubmitButton"] > button p,
-div[data-testid="stDownloadButton"] > button p {
-    color: var(--white) !important;
-}
-
-/* BUTTON HOVER */
-div.stButton > button:hover,
-div[data-testid="stFormSubmitButton"] > button:hover,
-div[data-testid="stDownloadButton"] > button:hover {
-    background-color: var(--accent) !important;
-    border-color: var(--accent) !important;
-    color: var(--white) !important;
-}
-
-/* BUTTON TEXT HOVER */
-div.stButton > button:hover p,
-div[data-testid="stFormSubmitButton"] > button:hover p,
-div[data-testid="stDownloadButton"] > button:hover p {
-    color: var(--white) !important;
-}
-
-div[data-testid="stForm"] {
-    background: var(--white);
-    padding: 1.25rem;
-    border: 1.5px solid var(--line);
-    border-radius: 9px;
-}
-
-[data-testid="stDataFrame"],
-[data-testid="stTable"] {
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-[data-testid="stAlert"] {
-    border-radius: 8px;
-}
-
-[data-testid="stSelectbox"],
-[data-testid="stNumberInput"] input {
-    font-family: var(--sans);
-}
-
-hr {
-    border-color: var(--line);
-}
-
-@media (max-width: 700px) {
-    .block-container {
-        padding-top: 1.3rem;
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-
-    .hero {
-        padding: 1.4rem;
-    }
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-# ==========================================
 # 3. HELPER FUNCTIONS
 # ==========================================
 
@@ -620,69 +430,36 @@ if dataset == "타이타닉 분석":
                     prediction = response.json()
                     probability = prediction["probability"]
 
+                    
                     # ----------------------------------
                     # PREDICTION RESULT
                     # ----------------------------------
 
                     st.markdown("##### 예측 결과")
 
-                    result_color = "#2E7D32" if prediction["survived"] else "#D32F2F"
-                    result_bg = "#EAF5EC" if prediction["survived"] else "#FDECEC"
                     result_title = "생존" if prediction["survived"] else "생존하지 못함"
-                    result_message = "생존할 것으로 예측되었습니다." if prediction["survived"] else "생존하지 못할 것으로 예측되었습니다."
+                    result_message = (
+                        "생존할 것으로 예측되었습니다."
+                        if prediction["survived"]
+                        else "생존하지 못할 것으로 예측되었습니다."
+                    )
 
-                    col1, col2 = st.columns([1, 1], gap="medium")
+                    col1, col2 = st.columns(2, gap="medium")
 
                     with col1:
-                        st.markdown(
-                            f"""
-                            <div style="
-                                background-color:{result_bg};
-                                border-left:6px solid {result_color};
-                                border-radius:12px;
-                                padding:20px 25px;
-                                height:160px;
-                                box-sizing:border-box;
-                                display:flex;
-                                flex-direction:column;
-                                justify-content:center;
-                            ">
-                                <div style="color:{result_color};font-size:12px;font-weight:600;margin-bottom:8px;">
-                                    생존 예측 결과
-                                </div>
-                                <div style="color:{result_color};font-size:28px;font-weight:800;margin-bottom:8px;">
-                                    {result_title}
-                                </div>
-                                <div style="color:#0E3B43;font-size:14px;">
-                                    {result_message}
-                                </div>
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
-
-                        st.markdown(
-                            """
-                            <div style="margin-top:15px;margin-bottom:30px;color:#78949A;font-size:12px;">
-                                예측 결과는 입력된 승객 정보와 학습된 머신러닝 모델을 기반으로 합니다.
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
+                        if prediction["survived"]:
+                            st.success(f"**{result_title}**\n\n{result_message}")
+                        else:
+                            st.error(f"**{result_title}**\n\n{result_message}")
 
                     with col2:
-                        st.markdown(
-                            f"""
-                            <div style="background-color:#FFFFFF;border:1px solid #0E3B43;border-top:3px solid #F28E2B;border-radius:12px;padding:20px 25px;height:160px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;">
-                                <div style="color:#0E3B43;font-size:12px;margin-bottom:10px;">예측 신뢰도</div>
-                                <div style="color:#0E3B43;font-size:32px;font-weight:800;margin-bottom:20px;">{probability:.2f}%</div>
-                                <div style="width:100%;height:8px;background-color:#E5EAE8;border-radius:10px;overflow:hidden;">
-                                    <div style="width:{min(max(probability, 0), 100)}%;height:100%;background-color:#0E3B43;border-radius:10px;"></div>
-                                </div>
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
+                        st.metric("예측 신뢰도", f"{probability:.2f}%")
+                        st.progress(min(max(float(probability), 0), 100) / 100)
+
+                    st.caption(
+                        "예측 결과는 입력된 승객 정보와 학습된 머신러닝 모델을 기반으로 합니다."
+                    )
+
 
                 except requests.exceptions.RequestException as e:
                     st.error(f"예측 요청 오류: {e}")
