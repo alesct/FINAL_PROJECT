@@ -21,7 +21,7 @@ import streamlit as st
 
 st.set_page_config(page_title="RAG 검색", layout="centered")
 
-from common import 로고_표시
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -104,3 +104,4 @@ if st.button("실행", type="primary", disabled=not 질문.strip()):
             
             
 로고_표시()
+공통_푸터_표시()
