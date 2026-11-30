@@ -430,69 +430,36 @@ if dataset == "타이타닉 분석":
                     prediction = response.json()
                     probability = prediction["probability"]
 
+                    
                     # ----------------------------------
                     # PREDICTION RESULT
                     # ----------------------------------
 
                     st.markdown("##### 예측 결과")
 
-                    result_color = "#2E7D32" if prediction["survived"] else "#D32F2F"
-                    result_bg = "#EAF5EC" if prediction["survived"] else "#FDECEC"
                     result_title = "생존" if prediction["survived"] else "생존하지 못함"
-                    result_message = "생존할 것으로 예측되었습니다." if prediction["survived"] else "생존하지 못할 것으로 예측되었습니다."
+                    result_message = (
+                        "생존할 것으로 예측되었습니다."
+                        if prediction["survived"]
+                        else "생존하지 못할 것으로 예측되었습니다."
+                    )
 
-                    col1, col2 = st.columns([1, 1], gap="medium")
+                    col1, col2 = st.columns(2, gap="medium")
 
                     with col1:
-                        st.markdown(
-                            f"""
-                            <div style="
-                                background-color:{result_bg};
-                                border-left:6px solid {result_color};
-                                border-radius:12px;
-                                padding:20px 25px;
-                                height:160px;
-                                box-sizing:border-box;
-                                display:flex;
-                                flex-direction:column;
-                                justify-content:center;
-                            ">
-                                <div style="color:{result_color};font-size:12px;font-weight:600;margin-bottom:8px;">
-                                    생존 예측 결과
-                                </div>
-                                <div style="color:{result_color};font-size:28px;font-weight:800;margin-bottom:8px;">
-                                    {result_title}
-                                </div>
-                                <div style="color:#0E3B43;font-size:14px;">
-                                    {result_message}
-                                </div>
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
-
-                        st.markdown(
-                            """
-                            <div style="margin-top:15px;margin-bottom:30px;color:#78949A;font-size:12px;">
-                                예측 결과는 입력된 승객 정보와 학습된 머신러닝 모델을 기반으로 합니다.
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
+                        if prediction["survived"]:
+                            st.success(f"**{result_title}**\n\n{result_message}")
+                        else:
+                            st.error(f"**{result_title}**\n\n{result_message}")
 
                     with col2:
-                        st.markdown(
-                            f"""
-                            <div style="background-color:#FFFFFF;border:1px solid #0E3B43;border-top:3px solid #F28E2B;border-radius:12px;padding:20px 25px;height:160px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;">
-                                <div style="color:#0E3B43;font-size:12px;margin-bottom:10px;">예측 신뢰도</div>
-                                <div style="color:#0E3B43;font-size:32px;font-weight:800;margin-bottom:20px;">{probability:.2f}%</div>
-                                <div style="width:100%;height:8px;background-color:#E5EAE8;border-radius:10px;overflow:hidden;">
-                                    <div style="width:{min(max(probability, 0), 100)}%;height:100%;background-color:#0E3B43;border-radius:10px;"></div>
-                                </div>
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
+                        st.metric("예측 신뢰도", f"{probability:.2f}%")
+                        st.progress(min(max(float(probability), 0), 100) / 100)
+
+                    st.caption(
+                        "예측 결과는 입력된 승객 정보와 학습된 머신러닝 모델을 기반으로 합니다."
+                    )
+
 
                 except requests.exceptions.RequestException as e:
                     st.error(f"예측 요청 오류: {e}")
