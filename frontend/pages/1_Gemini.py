@@ -20,6 +20,9 @@ import streamlit as st
 st.set_page_config(page_title="Gemini 웹훅", layout="centered")
 
 from common import 로고_표시
+from common import 공통_시작
+
+공통_시작(언어_선택=False)
 
 def 스타일_적용():
     if 스타일_파일.exists():
