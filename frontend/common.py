@@ -4,12 +4,24 @@ from pathlib import Path
 import streamlit as st
 
 from translation import 번역표, 언어_순서, 언어_이름
-
+from urllib.parse import quote
 
 에셋_폴더 = Path(__file__).resolve().parent / "assets"
 로고_파일 = 에셋_폴더 / "kbulogo.png"
 스타일_파일 = 에셋_폴더 / "style.css"
 테마_파일 = 에셋_폴더 / "theme.css"
+깃허브_주소 = "https://github.com/alesct/FINAL_PROJECT"
+
+팀원_목록 = [
+    ("알레", "2555041", "alesct"),
+    ("니콜", "2555039", "canlasnicole"),
+    ("살사", "2555047", "salsabilaslh"),
+]
+
+깃허브_주소 = "https://github.com/alesct/FINAL_PROJECT"
+학교_주소 = "경기도 남양주시 진접읍 경복대로 425"
+
+깃허브_아이콘 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.921.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
 
 
 팔레트 = {
@@ -342,3 +354,42 @@ def 공통_시작(언어_선택=True, 야간_선택=False):
     도구_표시(언어_선택, 야간_선택)
     테마_적용()
     로고_표시()
+
+
+def 팀원_html(이름, 학번, 아이디):
+    return (
+        f'<a class="팀원" href="https://github.com/{아이디}" target="_blank" rel="noopener noreferrer" title="{이름}">'
+        f'<img src="https://github.com/{아이디}.png?size=160" alt="{이름}">'
+        f'<span>{학번}</span>'
+        '</a>'
+    )
+
+
+def 푸터_html():
+    팀 = "".join(팀원_html(이름, 학번, 아이디) for 이름, 학번, 아이디 in 팀원_목록)
+
+    지도 = (
+        '<iframe class="바닥글-지도" '
+        'title="Street address map" '
+        'loading="lazy" '
+        'referrerpolicy="no-referrer-when-downgrade" '
+        f'src="https://www.google.com/maps?q={quote(학교_주소)}&amp;z=16&amp;output=embed">'
+        '</iframe>'
+    )
+
+    return (
+        '<div class="바닥글">'
+        '<div class="바닥글-본문">'
+        f'{지도}'
+        f'<div class="바닥글-팀">{팀}</div>'
+        '<div class="바닥글-깃구역">'
+        f'<a class="바닥글-깃" href="{깃허브_주소}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">{깃허브_아이콘}</a>'
+        '<span class="바닥글-저작권">© 2026</span>'
+        '</div>'
+        '</div>'
+        '</div>'
+    )
+
+
+def 공통_푸터_표시():
+    st.markdown(푸터_html(), unsafe_allow_html=True)
