@@ -21,7 +21,6 @@ st.set_page_config(page_title="Gemini 웹훅", layout="centered")
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
 
-공통_시작(언어_선택=False)
 
 
 def 스타일_적용():
@@ -81,3 +80,4 @@ if st.button("질문 보내기", type="primary", disabled=not 질문.strip()):
 
 로고_표시()
 공통_푸터_표시()
+공통_시작(언어_선택=False)

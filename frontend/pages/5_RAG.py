@@ -105,3 +105,4 @@ if st.button("실행", type="primary", disabled=not 질문.strip()):
             
 로고_표시()
 공통_푸터_표시()
+공통_시작(언어_선택=False)
