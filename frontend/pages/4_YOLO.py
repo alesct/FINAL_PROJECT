@@ -15,8 +15,7 @@ import streamlit as st
 허용_확장자 = ["jpg", "jpeg", "png", "webp"]
 요청_제한_시간 = 60
 
-from common import 공통_시작
-from common import 로고_표시
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 from common import 문구, 언어_선택_표시, 페이지_설정
 from translation import 번역표
 
@@ -195,4 +194,5 @@ if 실행 and 바이트:
         
         
 로고_표시()
+공통_푸터_표시()
 공통_시작(언어_선택=False)

@@ -15,8 +15,7 @@ import streamlit as st
 허용_확장자 = ["jpg", "jpeg", "png", "webp"]
 요청_제한_시간 = 30
 
-from common import 공통_시작
-from common import 로고_표시
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 from common import 문구, 언어_선택_표시, 페이지_설정
 
 # 백엔드가 돌려주는 원래 라벨(한국어)과 오류 메시지는 그대로 두고, 화면에 보일 때만 번역한다.
@@ -179,4 +178,5 @@ if 실행 and 바이트:
         
 
 로고_표시()
+공통_푸터_표시()
 공통_시작(언어_선택=False)

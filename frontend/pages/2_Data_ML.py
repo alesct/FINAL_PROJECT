@@ -5,7 +5,7 @@ import requests
 
 from pathlib import Path
 
-from common import 공통_시작
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 from common import 문구, 언어_선택_표시
 
 # ==========================================
@@ -766,11 +766,6 @@ else:
 # 8. FOOTER
 # ==========================================
 
-st.divider()
-
-st.caption(
-    문구("데이터_바닥글")
-)
-
+공통_푸터_표시()
 
 공통_시작(언어_선택=False)

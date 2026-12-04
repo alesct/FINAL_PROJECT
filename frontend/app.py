@@ -40,16 +40,16 @@ from common import 공통_시작, 문구
 성찰_강조 = ["DATA → INSIGHT", "MODEL → SERVICE", "TEAM → NEXT"]
 
 기술_목록 = [
-    ("python", "Python", "Pillow · Requests · dotenv", "3776AB"),
-    ("fastapi", "FastAPI", "Uvicorn · multipart", "009688"),
-    ("streamlit", "Streamlit", "Interactive frontend", "FF4B4B"),
-    ("google", "Google GenAI", "Gemini API", "4285F4"),
-    ("pandas", "Pandas", "Data analysis", "150458"),
-    ("numpy", "NumPy", "Numerical computing", "013243"),
-    ("plotly", "Plotly", "Interactive charts", "3F4F75"),
-    ("scikitlearn", "Scikit-learn", "Machine learning", "F7931E"),
-    ("pytorch", "PyTorch", "TorchVision · CNN", "EE4C2C"),
-    ("ultralytics", "Ultralytics", "YOLO object detection", "111F68"),
+    ("python", "Python", "Pillow · Requests · dotenv", "3776AB", "https://www.python.org/"),
+    ("fastapi", "FastAPI", "Uvicorn · multipart", "009688", "https://fastapi.tiangolo.com/"),
+    ("streamlit", "Streamlit", "Interactive frontend", "FF4B4B", "https://streamlit.io/"),
+    ("google", "Google GenAI", "Gemini API", "4285F4", "https://ai.google.dev/"),
+    ("pandas", "Pandas", "Data analysis", "150458", "https://pandas.pydata.org/"),
+    ("numpy", "NumPy", "Numerical computing", "013243", "https://numpy.org/"),
+    ("plotly", "Plotly", "Interactive charts", "3F4F75", "https://plotly.com/"),
+    ("scikitlearn", "Scikit-learn", "Machine learning", "F7931E", "https://scikit-learn.org/"),
+    ("pytorch", "PyTorch", "TorchVision · CNN", "EE4C2C", "https://pytorch.org/"),
+    ("ultralytics", "Ultralytics", "YOLO object detection", "111F68", "https://www.ultralytics.com/"),
 ]
 
 st.set_page_config(
@@ -210,8 +210,8 @@ def 성찰_카드_html(번호):
 
 def 기술_html():
     칸 = "".join(
-        f'<div><img src="https://cdn.simpleicons.org/{아이디}/{색}" alt=""><b>{이름}</b><small>{설명}</small></div>'
-        for 아이디, 이름, 설명, 색 in 기술_목록
+        f'<a class="tech-link" href="{주소}" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/{아이디}/{색}" alt=""><b>{이름}</b><small>{설명}</small></a>'
+        for 아이디, 이름, 설명, 색, 주소 in 기술_목록
     )
     교수_깃허브 = (
         f'<a class="tech-link" href="{교수_깃허브_주소}" target="_blank" rel="noopener noreferrer">'
@@ -331,36 +331,33 @@ def 푸터_html():
 
 def MVC_말풍선_html():
     행_목록 = [
+        ("M", "blue", "Model", "Service", "MVC모델"),
         ("V", "pink", "View", "Streamlit", "MVC뷰"),
         ("C", "green", "Controller", "FastAPI", "MVC컨트롤러"),
-        ("M", "blue", "Model", "Service", "MVC모델"),
     ]
-    행 = "".join(
-        f'<div class="mvc-row mvc-row--{색}">'
-        f'<span class="mvc-badge">{글자}</span>'
-        f'<div><b>{이름} <em>{기술}</em></b><small>{문구(키)}</small></div>'
+    버블 = "".join(
+        f'<div class="mvc-burst-bubble mvc-burst-bubble--{색}">'
+        f'<div class="mvc-burst-orb">{글자}</div>'
+        '<div class="mvc-burst-body">'
+        f'<div class="mvc-burst-title"><b>{이름}</b><span>{기술}</span></div>'
+        f'<p>{문구(키)}</p>'
+        '</div>'
         '</div>'
         for 글자, 색, 이름, 기술, 키 in 행_목록
     )
     return (
         '<div class="mvc-chip">'
-        '<input type="checkbox" id="mvc-toggle" class="mvc-toggle" aria-label="MVC">'
-        '<label for="mvc-toggle" class="mvc-backdrop" aria-hidden="true"></label>'
-        '<div class="mvc-panel">'
-        f'<p class="mvc-intro">{문구("MVC한줄")}</p>'
-        f'{행}'
+        '<div class="mvc-burst-stage">'
+        f'{버블}'
         '</div>'
-        '<label for="mvc-toggle" class="mvc-chip-button">'
-        '<span class="mvc-face mvc-face--open">'
-        '<span class="mvc-dots"><i></i><i></i><i></i></span>MVC'
-        '</span>'
-        '<span class="mvc-face mvc-face--close" aria-hidden="true">✕</span>'
-        '</label>'
+        '<div class="mvc-burst-trail" aria-hidden="true">'
+        '<i></i><i></i><i></i>'
+        '</div>'
         '</div>'
     )
 
 
-공통_시작()
+공통_시작(야간_선택=True)
 
 st.markdown(머리말_html(), unsafe_allow_html=True)
 

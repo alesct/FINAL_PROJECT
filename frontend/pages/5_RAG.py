@@ -18,7 +18,7 @@ import streamlit as st
 # 상태 코드별로 백엔드의 한국어 detail 대신 보여 줄 번역 문구
 오류_문구 = {400: "공통_입력오류", 422: "공통_입력오류", 429: "공통_요청과다"}
 
-from common import 로고_표시
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 from common import 문구, 언어_선택_표시, 페이지_설정
 
 페이지_설정("모듈5제목", layout="centered")
@@ -113,3 +113,5 @@ if st.button(문구("RAG_실행"), type="primary", disabled=not 질문.strip()):
             
             
 로고_표시()
+공통_푸터_표시()
+공통_시작(언어_선택=False)
