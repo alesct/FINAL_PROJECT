@@ -36,12 +36,34 @@ textarea {
   font-family: var(--font-sans);
 }
 
+.stApp {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
 .block-container {
   width: 100%;
   max-width: 1180px;
   padding: 5.2rem 2rem 2.2rem;
 }
 
+.stMainBlockContainer,
+.block-container {
+  padding-bottom: 90px !important;
+}
+
+div[data-testid="stVerticalBlock"]:has([data-testid="stColumn"]) {
+  position: relative;
+}
+
+div[data-testid="stMain"] {
+  padding-top: 0;
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
 header[data-testid="stHeader"] {
   background: transparent;
 }
@@ -808,9 +830,9 @@ footer,
 
 .mvc-chip {
   position: fixed;
-  right: 26px;
-  bottom: 26px;
-  z-index: 999990;
+  right: 24px;
+  bottom: 72px;
+  z-index: 9999;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -991,6 +1013,231 @@ footer,
   }
 }
 
+.stApp p,
+.stApp label,
+.stApp li,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stCaptionContainer"] {
+  color: var(--text);
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3,
+[data-testid="stMetricValue"] {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stMetricLabel"] {
+  color: var(--text-muted);
+}
+
+div[data-testid="stMetric"] {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--page-accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+div[data-testid="stMetricValue"] {
+  color: var(--text);
+}
+
+div[data-testid="stMetricLabel"] {
+  color: var(--text-muted);
+}
+
+.stApp div.stButton > button,
+.stApp [data-testid="stFormSubmitButton"] > button,
+.stApp [data-testid="stDownloadButton"] > button,
+.stApp [data-testid="stLinkButton"] a {
+  min-height: 2.45rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.stApp [data-testid="stLinkButton"] a p {
+  color: var(--text);
+}
+
+.stApp div.stButton > button:hover,
+.stApp [data-testid="stFormSubmitButton"] > button:hover,
+.stApp [data-testid="stDownloadButton"] > button:hover,
+.stApp [data-testid="stLinkButton"] a:hover {
+  transform: translateY(-1px);
+  border-color: var(--page-accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.stApp div.stButton > button[kind="primary"],
+.stApp [data-testid="stFormSubmitButton"] > button,
+.stApp [data-testid="stDownloadButton"] > button {
+  border-color: var(--page-accent);
+  background: var(--page-accent);
+  color: var(--charcoal);
+}
+
+.stApp div.stButton > button[kind="primary"]:hover,
+.stApp [data-testid="stFormSubmitButton"] > button:hover,
+.stApp [data-testid="stDownloadButton"] > button:hover {
+  border-color: var(--page-accent);
+  background: color-mix(in srgb, var(--page-accent) 82%, var(--white));
+  color: var(--charcoal);
+}
+
+[data-testid="stForm"],
+[data-testid="stExpander"] {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+[data-testid="stForm"] {
+  padding: 1rem;
+}
+
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] p {
+  color: var(--text);
+}
+
+[data-testid="stTabs"] button {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+[data-testid="stTabs"] button[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--page-accent);
+}
+
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+  background: var(--page-accent);
+}
+
+[data-baseweb="input"] > div,
+[data-baseweb="textarea"],
+[data-baseweb="select"] > div,
+[data-testid="stFileUploaderDropzone"] {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+[data-baseweb="input"] input,
+[data-baseweb="select"] div,
+[data-baseweb="textarea"] textarea,
+textarea {
+  color: var(--text);
+}
+
+[data-baseweb="input"] input::placeholder,
+[data-baseweb="textarea"] textarea::placeholder {
+  color: var(--text-muted);
+}
+
+[data-baseweb="popover"] > div,
+[data-baseweb="popover"] ul,
+[data-baseweb="menu"] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+[data-baseweb="popover"] li,
+[data-baseweb="popover"] [role="option"] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+[data-baseweb="popover"] li:hover,
+[data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] [aria-selected="true"] {
+  background: var(--accent-soft);
+}
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+[data-testid="stPlotlyChart"] {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+}
+
+[data-testid="stAlert"] {
+  border-radius: 10px;
+}
+
+[data-testid="stProgress"],
+[data-testid="stProgress"] * {
+  background: transparent !important;
+  color: var(--text);
+}
+
+[data-testid="stProgress"] [data-baseweb="progress-bar"] > div {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt) !important;
+}
+
+[data-testid="stProgress"] [data-baseweb="progress-bar"] > div > div {
+  border-radius: 999px;
+  background: var(--page-accent) !important;
+}
+
+[data-testid="stToggle"] [role="switch"][aria-checked="true"] {
+  background: var(--page-accent);
+}
+
+hr {
+  border-color: var(--border);
+}
+
+[data-testid="stDialog"],
+[data-baseweb="modal"] {
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+[data-baseweb="modal"] > div,
+div[role="dialog"] {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+div[role="dialog"] p,
+div[role="dialog"] label,
+div[role="dialog"] h1,
+div[role="dialog"] h2,
+div[role="dialog"] h3 {
+  color: var(--text);
+}
+
+div[role="dialog"] [data-baseweb="input"] > div,
+div[role="dialog"] [data-baseweb="textarea"],
+div[role="dialog"] [data-testid="stExpander"] {
+  background: var(--surface-alt);
+}
+
 div[data-testid="stDialog"] div[role="dialog"] {
   border: 1px solid var(--border);
   background: var(--surface) !important;
@@ -1035,6 +1282,10 @@ div[data-testid="stDialog"] div[role="dialog"] button[aria-label="Close"] svg {
 @media (max-width: 760px) {
   .block-container {
     padding: 1rem 1.15rem 1.5rem;
+  }
+
+  [data-testid="stForm"] {
+    padding: 0.8rem;
   }
 
   .hero-slide--team {

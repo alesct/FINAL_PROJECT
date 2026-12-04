@@ -4,13 +4,10 @@ from pathlib import Path
 import streamlit as st
 
 from translation import 번역표, 언어_순서, 언어_이름
-from urllib.parse import quote
 
 에셋_폴더 = Path(__file__).resolve().parent / "assets"
 로고_파일 = 에셋_폴더 / "kbulogo.png"
 스타일_파일 = 에셋_폴더 / "style.css"
-테마_파일 = 에셋_폴더 / "theme.css"
-깃허브_주소 = "https://github.com/alesct/FINAL_PROJECT"
 
 팀원_목록 = [
     ("알레", "2555041", "alesct"),
@@ -71,18 +68,31 @@ from urllib.parse import quote
 
 
 def 상태_준비():
+    쿼리 = st.query_params
+
     if "언어" not in st.session_state:
-        요청_언어 = st.query_params.get("lang", "ko")
+        요청_언어 = 쿼리.get("lang", "ko")
         st.session_state["언어"] = (
             요청_언어 if 요청_언어 in 언어_순서 else "ko"
         )
 
-    if "night" in st.query_params:
-        st.session_state["야간"] = st.query_params.get("night") == "1"
-    elif "야간" not in st.session_state:
-        st.session_state["야간"] = False
+    if "야간" not in st.session_state:
+        st.session_state["야간"] = 쿼리.get("night", "0") == "1"
 
-    st.session_state["야간_위젯"] = st.session_state["야간"]
+    현재_언어 = st.session_state["언어"]
+    현재_야간 = "1" if st.session_state["야간"] else "0"
+
+    if 쿼리.get("lang") != 현재_언어:
+        st.query_params["lang"] = 현재_언어
+
+    if 쿼리.get("night") != 현재_야간:
+        st.query_params["night"] = 현재_야간
+
+
+def 이동_주소(경로="/"):
+    언어 = st.session_state.get("언어", "ko")
+    야간 = int(st.session_state.get("야간", False))
+    return f"{경로}?lang={언어}&night={야간}"
 
 
 def 문구(키):
@@ -128,198 +138,12 @@ def 테마_적용(홈=False):
 
     style = (
         스타일_파일.read_text(encoding="utf-8")
-        if 홈 and 스타일_파일.exists()
+        if 스타일_파일.exists()
         else ""
-    )
-
-    theme = (
-        테마_파일.read_text(encoding="utf-8")
-        if 테마_파일.exists()
-        else ""
-    )
-
-    격자색 = "rgba(241, 245, 249, 0.05)" if 야간 else "rgba(14, 59, 67, 0.07)"
-    홈_보정 = (
-        ".stApp{"
-        "background-color:var(--바탕)!important;"
-        f"background-image:linear-gradient({격자색} 1px, transparent 1px),linear-gradient(90deg, {격자색} 1px, transparent 1px)!important;"
-        "background-size:28px 28px!important;"
-        "color:var(--잉크)!important;"
-        "}"
-        + (
-            ".흐름{background:#1A202C!important;color:#F1F5F9!important;border:1.5px solid #2D3748!important;}"
-            ".흐름-제목{color:#F1F5F9!important;}"
-            ".단계-설명{color:#94A3B8!important;}"
-            "[data-testid='stPageLink'] a{background:#F28E2B!important;border-color:#F28E2B!important;}"
-            "[data-testid='stPageLink'] a,[data-testid='stPageLink'] a p{color:#12161F!important;}"
-            if 야간
-            else ""
-        )
-        if 홈
-        else ""
-    )
-
-    mvc_css = (
-        ".mvc-chip{"
-        "position:fixed!important;"
-        "bottom:72px!important;"
-        "right:24px!important;"
-        "z-index:9999!important;"
-        "display:flex!important;"
-        "flex-direction:column!important;"
-        "align-items:flex-end!important;"
-        "}"
-        ".mvc-toggle{"
-        "position:absolute!important;"
-        "opacity:0!important;"
-        "pointer-events:none!important;"
-        "}"
-        ".mvc-backdrop{"
-        "position:fixed!important;"
-        "inset:0!important;"
-        "background:transparent!important;"
-        "opacity:0!important;"
-        "pointer-events:none!important;"
-        "z-index:9997!important;"
-        "transition:opacity 0.25s ease!important;"
-        "}"
-        ".mvc-toggle:checked ~ .mvc-backdrop{"
-        "opacity:1!important;"
-        "pointer-events:auto!important;"
-        "}"
-        ".mvc-panel{"
-        "position:relative!important;"
-        "z-index:9999!important;"
-        "width:320px!important;"
-        "max-width:calc(100vw - 48px)!important;"
-        "margin-bottom:12px!important;"
-        "padding:18px!important;"
-        "border-radius:16px!important;"
-        "background:var(--mvc-glass-bg,rgba(255,255,255,0.88))!important;"
-        "backdrop-filter:blur(12px)!important;"
-        "-webkit-backdrop-filter:blur(12px)!important;"
-        "border:1px solid rgba(0,0,0,0.06)!important;"
-        "box-shadow:0 12px 32px rgba(0,0,0,0.08),0 2px 6px rgba(0,0,0,0.04)!important;"
-        "opacity:0!important;"
-        "transform:translateY(10px) scale(0.95)!important;"
-        "transform-origin:bottom right!important;"
-        "pointer-events:none!important;"
-        "visibility:hidden!important;"
-        "transition:opacity 0.32s cubic-bezier(0.16,1,0.3,1),transform 0.32s cubic-bezier(0.16,1,0.3,1),visibility 0.32s!important;"
-        "}"
-        ".mvc-toggle:checked ~ .mvc-panel{"
-        "opacity:1!important;"
-        "transform:translateY(0) scale(1)!important;"
-        "pointer-events:auto!important;"
-        "visibility:visible!important;"
-        "}"
-        ".mvc-intro{"
-        "margin:0 0 14px 0!important;"
-        "font-size:13px!important;"
-        "line-height:1.45!important;"
-        "color:var(--text-secondary,#475569)!important;"
-        "font-weight:500!important;"
-        "}"
-        ".mvc-row{"
-        "display:flex!important;"
-        "align-items:center!important;"
-        "gap:12px!important;"
-        "padding:10px 12px!important;"
-        "border-radius:12px!important;"
-        "background:var(--surface,rgba(248,250,252,0.85))!important;"
-        "border:1px solid var(--border-color,rgba(0,0,0,0.04))!important;"
-        "margin-bottom:8px!important;"
-        "}"
-        ".mvc-row:last-child{"
-        "margin-bottom:0!important;"
-        "}"
-        ".mvc-badge{"
-        "flex-shrink:0!important;"
-        "width:30px!important;"
-        "height:30px!important;"
-        "border-radius:9px!important;"
-        "display:inline-flex!important;"
-        "align-items:center!important;"
-        "justify-content:center!important;"
-        "font-size:13px!important;"
-        "font-weight:700!important;"
-        "}"
-        ".mvc-row--pink .mvc-badge{background:#FCE7F3!important;color:#DB2777!important;}"
-        ".mvc-row--green .mvc-badge{background:#DCFCE7!important;color:#16A34A!important;}"
-        ".mvc-row--blue .mvc-badge{background:#E0F2FE!important;color:#0284C7!important;}"
-        ".mvc-row div{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important;}"
-        ".mvc-row b{font-size:13.5px!important;font-weight:600!important;color:var(--text-primary,#0F172A)!important;line-height:1.25!important;}"
-        ".mvc-row em{font-style:normal!important;font-weight:500!important;color:var(--text-secondary,#64748B)!important;font-size:12px!important;margin-left:4px!important;}"
-        ".mvc-row small{font-size:12px!important;color:var(--text-secondary,#64748B)!important;line-height:1.35!important;}"
-        ".mvc-chip-button{"
-        "position:relative!important;"
-        "z-index:9999!important;"
-        "display:inline-flex!important;"
-        "align-items:center!important;"
-        "justify-content:center!important;"
-        "height:42px!important;"
-        "min-width:78px!important;"
-        "padding:0 16px!important;"
-        "border-radius:999px!important;"
-        "background:var(--card-bg,rgba(255,255,255,0.94))!important;"
-        "backdrop-filter:blur(12px)!important;"
-        "-webkit-backdrop-filter:blur(12px)!important;"
-        "border:1px solid var(--border-color,rgba(0,0,0,0.08))!important;"
-        "box-shadow:0 6px 20px rgba(0,0,0,0.08),0 1px 3px rgba(0,0,0,0.04)!important;"
-        "color:var(--text-primary,#0F172A)!important;"
-        "font-size:13px!important;"
-        "font-weight:600!important;"
-        "letter-spacing:0.02em!important;"
-        "cursor:pointer!important;"
-        "user-select:none!important;"
-        "transition:transform 0.25s cubic-bezier(0.16,1,0.3,1),box-shadow 0.25s cubic-bezier(0.16,1,0.3,1),background 0.25s ease,min-width 0.25s cubic-bezier(0.16,1,0.3,1),padding 0.25s cubic-bezier(0.16,1,0.3,1)!important;"
-        "}"
-        ".mvc-chip-button:hover{"
-        "transform:translateY(-2px)!important;"
-        "box-shadow:0 10px 26px rgba(0,0,0,0.12),0 2px 6px rgba(0,0,0,0.05)!important;"
-        "}"
-        ".mvc-toggle:checked ~ .mvc-chip-button{"
-        "min-width:42px!important;"
-        "width:42px!important;"
-        "padding:0!important;"
-        "background:#0F172A!important;"
-        "color:#FFFFFF!important;"
-        "border-color:rgba(15,23,42,0.15)!important;"
-        "}"
-        ".mvc-face{"
-        "display:inline-flex!important;"
-        "align-items:center!important;"
-        "gap:7px!important;"
-        "transition:opacity 0.2s ease,transform 0.25s cubic-bezier(0.16,1,0.3,1)!important;"
-        "}"
-        ".mvc-face--close{"
-        "position:absolute!important;"
-        "opacity:0!important;"
-        "transform:rotate(-90deg) scale(0.75)!important;"
-        "font-size:15px!important;"
-        "}"
-        ".mvc-toggle:checked ~ .mvc-chip-button .mvc-face--open{"
-        "opacity:0!important;"
-        "transform:rotate(90deg) scale(0.75)!important;"
-        "}"
-        ".mvc-toggle:checked ~ .mvc-chip-button .mvc-face--close{"
-        "opacity:1!important;"
-        "transform:rotate(0deg) scale(1)!important;"
-        "}"
-        ".mvc-dots{display:inline-flex!important;align-items:center!important;gap:3px!important;}"
-        ".mvc-dots i{width:5px!important;height:5px!important;border-radius:50%!important;display:block!important;}"
-        ".mvc-dots i:nth-child(1){background:#EC4899!important;}"
-        ".mvc-dots i:nth-child(2){background:#22C55E!important;}"
-        ".mvc-dots i:nth-child(3){background:#0EA5E9!important;}"
-        ".stMainBlockContainer,.block-container{"
-        "padding-bottom:90px!important;"
-        "}"
     )
 
     st.markdown(
-        f"<style>{style}\n{theme}\n:root{{{css}}}\n"
-        ".stApp{background:var(--page-bg);color:var(--text);}\n"
-        f"{홈_보정}\n{mvc_css}</style>",
+        f"<style>{style}\n:root{{{css}}}</style>",
         unsafe_allow_html=True,
     )
 
@@ -327,10 +151,7 @@ def 테마_적용(홈=False):
 def 로고_표시():
     상태_준비()
 
-    주소 = (
-        f"/?lang={st.session_state['언어']}"
-        f"&amp;night={int(st.session_state['야간'])}"
-    )
+    주소 = 이동_주소("/").replace("&", "&amp;")
 
     st.markdown(
         f'<a class="고정-로고" href="{주소}" '
@@ -339,57 +160,59 @@ def 로고_표시():
     )
 
 
+def 언어_변경():
+    st.session_state["언어"] = st.session_state["언어_위젯"]
+
+
+def 야간_변경():
+    st.session_state["야간"] = st.session_state["야간_위젯"]
+
+
+def 언어_상자():
+    st.selectbox(
+        "Language",
+        언어_순서,
+        index=언어_순서.index(st.session_state["언어"]),
+        format_func=lambda 코드: 언어_이름[코드],
+        key="언어_위젯",
+        on_change=언어_변경,
+        label_visibility="collapsed",
+    )
+
+
+def 야간_스위치():
+    st.toggle(
+        문구("야간모드"),
+        value=st.session_state["야간"],
+        key="야간_위젯",
+        on_change=야간_변경,
+    )
+
+
 def 도구_표시(언어_선택=True, 야간_선택=False):
+    상태_준비()
 
     if 언어_선택 and 야간_선택:
         _, 야간_열, 언어_열 = st.columns([6, 2, 2])
-
-        with 언어_열:
-            선택 = st.selectbox(
-                "Language",
-                언어_순서,
-                index=언어_순서.index(st.session_state["언어"]),
-                format_func=lambda 코드: 언어_이름[코드],
-                key="언어_위젯",
-                label_visibility="collapsed",
-            )
-            st.session_state["언어"] = 선택
-
-        with 야간_열:
-            st.toggle(
-                문구("야간모드"),
-                key="야간_위젯",
-            )
-            st.session_state["야간"] = st.session_state["야간_위젯"]
-            st.query_params["night"] = "1" if st.session_state["야간"] else "0"
-
     elif 언어_선택:
         _, 언어_열 = st.columns([8, 2])
-
-        with 언어_열:
-            선택 = st.selectbox(
-                "Language",
-                언어_순서,
-                index=언어_순서.index(st.session_state["언어"]),
-                format_func=lambda 코드: 언어_이름[코드],
-                key="언어_위젯",
-                label_visibility="collapsed",
-            )
-            st.session_state["언어"] = 선택
-
+        야간_열 = None
     elif 야간_선택:
         _, 야간_열 = st.columns([8, 2])
+        언어_열 = None
+    else:
+        return
 
+    if 언어_열 is not None:
+        with 언어_열:
+            언어_상자()
+
+    if 야간_열 is not None:
         with 야간_열:
-            st.toggle(
-                문구("야간모드"),
-                key="야간_위젯",
-            )
-            st.session_state["야간"] = st.session_state["야간_위젯"]
-            st.query_params["night"] = "1" if st.session_state["야간"] else "0"
+            야간_스위치()
 
 
-def 공통_시작(언어_선택=True, 야간_선택=False):
+def 공통_시작(언어_선택=True, 야간_선택=True):
     상태_준비()
     도구_표시(언어_선택, 야간_선택)
     테마_적용(홈=False)
