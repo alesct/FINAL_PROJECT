@@ -82,7 +82,8 @@ def 상태_준비():
     elif "야간" not in st.session_state:
         st.session_state["야간"] = False
 
-    st.session_state["야간_위젯"] = st.session_state["야간"]
+    if "야간_위젯" not in st.session_state:
+        st.session_state["야간_위젯"] = st.session_state["야간"]
 
 
 def 문구(키):
@@ -389,10 +390,10 @@ def 도구_표시(언어_선택=True, 야간_선택=False):
             st.query_params["night"] = "1" if st.session_state["야간"] else "0"
 
 
-def 공통_시작(언어_선택=True, 야간_선택=False):
+def 공통_시작(언어_선택=True, 야간_선택=False, 홈=False):
     상태_준비()
     도구_표시(언어_선택, 야간_선택)
-    테마_적용(홈=False)
+    테마_적용(홈=홈)
     로고_표시()
 
 

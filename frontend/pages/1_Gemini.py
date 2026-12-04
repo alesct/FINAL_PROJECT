@@ -21,8 +21,6 @@ st.set_page_config(page_title="Gemini 웹훅", layout="centered")
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
 
-공통_시작(언어_선택=False)
-
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -56,6 +54,7 @@ def 질문_보내기(질문):
 
 
 스타일_적용()
+공통_시작(언어_선택=False, 야간_선택=True)
 
 st.title("Gemini 웹훅")
 st.caption("질문을 FastAPI 백엔드로 보내면 Gemini가 답을 돌려줍니다.")

@@ -357,7 +357,7 @@ def MVC_말풍선_html():
     )
 
 
-공통_시작()
+공통_시작(야간_선택=True, 홈=True)
 
 st.markdown(머리말_html(), unsafe_allow_html=True)
 
