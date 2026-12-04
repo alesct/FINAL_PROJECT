@@ -15,6 +15,15 @@ from backend.services import gemini_service
     "답변 마지막에 참고한 자료 번호를 [1], [2]처럼 표시하세요."
 )
 
+# 한국어가 아닌 언어를 고르면 쓰는 "문서에 없음" 답변. 한국어는 위 시스템_지시의 문장을 그대로 쓴다.
+찾을수없음_문장 = {
+    "en": "I could not find that information in the documents.",
+    "es": "No encontré esa información en los documentos.",
+    "tl": "Hindi ko nakita ang impormasyong iyon sa mga dokumento.",
+    "id": "Informasi tersebut tidak ditemukan dalam dokumen.",
+    "ru": "В документах нет этой информации.",
+}
+
 _상태 = {}
 
 
@@ -86,7 +95,28 @@ def 검색(질문: str, 개수: int = 상위_개수) -> list[dict]:
     return [{**_상태["조각들"][번호], "유사도": float(점수들[번호])} for 번호 in 순서]
 
 
-def 답변하기(질문: str) -> dict:
+def 언어별_시스템_지시(언어: str | None) -> str:
+    """답변 언어에 맞는 시스템 지시를 고른다.
+
+    언어가 없거나 한국어(ko)이거나 모르는 코드면 기존 시스템_지시를 그대로 쓴다 (기존 동작과 같음).
+    다른 언어는 같은 규칙(참고 자료만 사용, 추측 금지, [1] 번호 표시)에 답변 언어만 바꾼 지시를 쓴다.
+    """
+    코드 = (언어 or "").strip().lower()
+    이름 = gemini_service.답변_언어.get(코드)
+    if not 이름 or 코드 not in 찾을수없음_문장:
+        return 시스템_지시
+    return (
+        "You are the assistant for the '학기 프로젝트' (semester project) web app. "
+        "Answer using only the reference material given below. "
+        f"Write your entire answer in {이름}, even though the reference material and the question may be in another language. "
+        "Translate the facts from the reference material accurately and do not add anything that is not in it. "
+        "Keep technical terms such as RAG, CNN, YOLO, FastAPI, Streamlit and Gemini, endpoint paths and file names unchanged. "
+        f'If the reference material does not contain the answer, do not guess; reply only with: "{찾을수없음_문장[코드]}" '
+        "At the end of the answer, cite the numbers of the reference material you used, like [1], [2]."
+    )
+
+
+def 답변하기(질문: str, 언어: str | None = None) -> dict:
     근거들 = 검색(질문)
 
     참고_자료 = "\n\n".join(
@@ -94,7 +124,7 @@ def 답변하기(질문: str) -> dict:
     )
     프롬프트 = f"참고 자료:\n{참고_자료}\n\n질문: {질문}"
 
-    결과 = gemini_service.질문하기(프롬프트, 시스템_지시)
+    결과 = gemini_service.질문하기(프롬프트, 언어별_시스템_지시(언어))
 
     return {
         "답변": 결과["답변"],

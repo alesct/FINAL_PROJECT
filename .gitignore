@@ -17,5 +17,5 @@ venv/
 Thumbs.db
 .DS_Store
 
-data/질문_기록.csv,
+# FAQ question log: contains visitors' names and email addresses
 data/질문_기록.csv

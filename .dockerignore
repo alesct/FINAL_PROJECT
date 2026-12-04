@@ -8,3 +8,4 @@ venv
 **/*.pyc
 .vscode
 .streamlit/secrets.toml
+data/질문_기록.csv
