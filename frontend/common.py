@@ -4,6 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from backend_starter import 백엔드_시작
 from translation import 기본_언어, 대체_언어, 번역표, 언어_순서, 언어_이름
 
 
@@ -73,6 +74,7 @@ _알린_빠진_키 = set()
 
 
 def 상태_준비():
+    백엔드_시작()  # AUTO_BACKEND="1"일 때만 백엔드를 함께 띄운다 (Streamlit Cloud용)
     쿼리 = st.query_params
 
     if "언어" not in st.session_state:
