@@ -46,7 +46,7 @@ def 질문_요청하기(요청: 질문_요청):
     _클라이언트_준비()
 
     try:
-        return gemini_service.질문하기(질문)
+        return gemini_service.질문하기(질문, gemini_service.언어_지시(요청.언어))
     except errors.APIError as 오류:
         _gemini_오류_처리(오류)
 
@@ -70,6 +70,6 @@ def 문서_기반_답변하기(요청: 질문_요청):
     _색인_준비()
 
     try:
-        return rag_service.답변하기(질문)
+        return rag_service.답변하기(질문, 요청.언어)
     except errors.APIError as 오류:
         _gemini_오류_처리(오류)

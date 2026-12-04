@@ -11,17 +11,18 @@ import streamlit as st
 요청_제한_시간 = 60
 최대_글자수 = 4000
 
-예시_질문 = [
-    "FastAPI와 Streamlit의 차이를 한 문단으로 설명해 줘.",
-    "CNN이 이미지를 분류하는 원리를 쉽게 설명해 줘.",
-    "임베딩이 뭔지 비유를 들어 설명해 줘.",
-]
+# 예시 질문은 번역표의 키로 둔다. 화면에는 선택한 언어의 문장이 나온다.
+예시_질문 = ["Gemini_예시1", "Gemini_예시2", "Gemini_예시3"]
 
-st.set_page_config(page_title="Gemini 웹훅", layout="centered")
+# 상태 코드별로 백엔드의 한국어 detail 대신 보여 줄 번역 문구
+오류_문구 = {400: "공통_입력오류", 422: "공통_입력오류", 429: "공통_요청과다"}
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
+from common import 문구, 언어_선택_표시, 페이지_설정
 
+페이지_설정("모듈1제목", layout="centered")
 
+언어_선택_표시()
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -35,20 +36,27 @@ def 굵게_변환(텍스트):
 
 def 질문_보내기(질문):
     try:
-        응답 = requests.post(질문_주소, json={"질문": 질문}, timeout=요청_제한_시간)
+        응답 = requests.post(
+            질문_주소,
+            json={"질문": 질문, "언어": st.session_state["언어"]},
+            timeout=요청_제한_시간,
+        )
     except requests.ConnectionError:
-        st.error("백엔드 서버에 연결할 수 없습니다. 서버가 켜져 있는지 확인해 주세요.")
+        st.error(문구("공통_연결오류"))
         return None
     except requests.Timeout:
-        st.error("서버 응답이 너무 오래 걸립니다. 잠시 후 다시 시도해 주세요.")
+        st.error(문구("공통_시간초과"))
         return None
 
     if 응답.status_code != 200:
-        try:
-            상세 = 응답.json().get("detail", "알 수 없는 오류")
-        except ValueError:
-            상세 = "알 수 없는 오류"
-        st.error(f"답변을 받지 못했습니다 ({응답.status_code}): {상세}")
+        if 응답.status_code in 오류_문구:
+            상세 = 문구(오류_문구[응답.status_code])
+        else:
+            try:
+                상세 = 응답.json().get("detail", 문구("공통_알수없는오류"))
+            except ValueError:
+                상세 = 문구("공통_알수없는오류")
+        st.error(문구("Gemini_답변실패", 코드=응답.status_code, 상세=상세))
         return None
 
     return 응답.json()
@@ -56,27 +64,27 @@ def 질문_보내기(질문):
 
 스타일_적용()
 
-st.title("Gemini 웹훅")
-st.caption("질문을 FastAPI 백엔드로 보내면 Gemini가 답을 돌려줍니다.")
+st.title(문구("모듈1제목"))
+st.caption(문구("Gemini_설명"))
 
-예시 = st.selectbox("예시 질문 (선택 사항)", ["직접 입력"] + 예시_질문)
-기본값 = "" if 예시 == "직접 입력" else 예시
+예시 = st.selectbox(문구("공통_예시질문"), ["공통_직접입력"] + 예시_질문, format_func=문구)
+기본값 = "" if 예시 == "공통_직접입력" else 문구(예시)
 
 질문 = st.text_area(
-    "질문",
+    문구("공통_질문"),
     value=기본값,
     max_chars=최대_글자수,
     height=120,
-    placeholder="궁금한 것을 입력해 주세요.",
+    placeholder=문구("Gemini_입력안내"),
 )
 
-if st.button("질문 보내기", type="primary", disabled=not 질문.strip()):
-    with st.spinner("Gemini가 답변을 만드는 중입니다..."):
+if st.button(문구("보내기"), type="primary", disabled=not 질문.strip()):
+    with st.spinner(문구("Gemini_생성중")):
         결과 = 질문_보내기(질문.strip())
     if 결과:
-        st.subheader("답변")
+        st.subheader(문구("공통_답변"))
         st.markdown(굵게_변환(결과["답변"]), unsafe_allow_html=True)
-        st.caption(f"모델: {결과['모델']}")
+        st.caption(문구("공통_모델", 모델=결과["모델"]))
 
 로고_표시()
 공통_푸터_표시()

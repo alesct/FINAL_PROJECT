@@ -1,9 +1,14 @@
 import base64
+import logging
 from pathlib import Path
 
 import streamlit as st
 
-from translation import 번역표, 언어_순서, 언어_이름
+from translation import 기본_언어, 대체_언어, 번역표, 언어_순서, 언어_이름
+
+
+로그 = logging.getLogger(__name__)
+_알린_빠진_키 = set()
 
 에셋_폴더 = Path(__file__).resolve().parent / "assets"
 로고_파일 = 에셋_폴더 / "kbulogo.png"
@@ -71,9 +76,9 @@ def 상태_준비():
     쿼리 = st.query_params
 
     if "언어" not in st.session_state:
-        요청_언어 = 쿼리.get("lang", "ko")
+        요청_언어 = 쿼리.get("lang", 기본_언어)
         st.session_state["언어"] = (
-            요청_언어 if 요청_언어 in 언어_순서 else "ko"
+            요청_언어 if 요청_언어 in 언어_순서 else 기본_언어
         )
 
     if "야간" not in st.session_state:
@@ -95,10 +100,50 @@ def 이동_주소(경로="/"):
     return f"{경로}?lang={언어}&night={야간}"
 
 
-def 문구(키):
-    언어 = st.session_state.get("언어", "ko")
-    위치 = 언어_순서.index(언어)
-    return 번역표[키][위치]
+def 문구(키, **값):
+    """번역표에서 현재 언어의 문장을 찾는다.
+
+    - 선택한 언어 → 영어 → 한국어 순서로, 비어 있지 않은 첫 문장을 쓴다.
+    - 번역표에 없는 키는 오류 대신 키 이름을 그대로 보여 준다.
+    - 값을 넘기면 문장 속 {이름} 자리를 채운다. 예: 문구("키", 개수=3)
+      값을 넘기지 않으면 문장을 그대로 돌려준다
+      (팀소개부제의 {AI}처럼 중괄호를 표시용으로 쓰는 문장이 있기 때문).
+    """
+    문장들 = 번역표.get(키)
+    if 문장들 is None:
+        if 키 not in _알린_빠진_키:
+            _알린_빠진_키.add(키)
+            로그.warning("번역표에 없는 키입니다: %s", 키)
+        return 키
+
+    언어 = st.session_state.get("언어", 기본_언어)
+    문장 = next(
+        (
+            문장들[언어_순서.index(코드)]
+            for 코드 in (언어, *대체_언어)
+            if 코드 in 언어_순서 and 문장들[언어_순서.index(코드)]
+        ),
+        키,
+    )
+
+    if not 값:
+        return 문장
+    try:
+        return 문장.format(**값)
+    except (KeyError, IndexError, ValueError):
+        로그.warning("번역 문장의 자리 표시자를 채우지 못했습니다: %s", 키)
+        return 문장
+
+
+def 페이지_설정(제목_키, **설정):
+    """모듈 페이지 맨 위에서 st.set_page_config 대신 부른다.
+
+    언어 상태를 먼저 준비한 다음, 번역된 탭 제목으로 set_page_config를 호출한다.
+    상태_준비()는 session_state와 주소의 값을 읽기만 하고 화면 요소를 만들지 않으므로,
+    set_page_config가 "첫 Streamlit 명령"이어야 하는 이전 버전에서도 안전하다.
+    """
+    상태_준비()
+    st.set_page_config(page_title=문구(제목_키), **설정)
 
 
 def 로고_html():
@@ -212,6 +257,11 @@ def 도구_표시(언어_선택=True, 야간_선택=False):
             야간_스위치()
 
 
+def 언어_선택_표시():
+    """야간 모드 토글과 테마 없이 언어 선택 상자만 표시한다 (모듈 페이지 맨 위에서 쓴다)."""
+    도구_표시(언어_선택=True, 야간_선택=False)
+
+
 def 공통_시작(언어_선택=True, 야간_선택=False):
     상태_준비()
     도구_표시(언어_선택, 야간_선택)
@@ -261,7 +311,7 @@ def 푸터_html():
         '<span style="opacity:0.4;">|</span>'
         f'{팀}'
         '</div>'
-        '<div style="font-size:11px;opacity:0.75;">경복대학교 · © 2026</div>'
+        f'<div style="font-size:11px;opacity:0.75;">{문구("학교명")} · © 2026</div>'
         '</div>'
     )
 

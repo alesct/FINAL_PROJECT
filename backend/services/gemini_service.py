@@ -9,6 +9,16 @@ load_dotenv()
 기본_모델 = "gemini-3.6-flash"
 기본_임베딩_모델 = "gemini-embedding-001"
 
+# 프론트엔드 언어 코드(frontend/translation.py의 언어_순서)와 Gemini에게 알려 줄 언어 이름
+답변_언어 = {
+    "ko": "Korean (한국어)",
+    "en": "English",
+    "es": "Spanish (Español)",
+    "tl": "Filipino (Tagalog)",
+    "id": "Indonesian (Bahasa Indonesia)",
+    "ru": "Russian (Русский)",
+}
+
 _상태 = {}
 
 
@@ -25,6 +35,20 @@ def 클라이언트_불러오기():
 
 def 불러왔는가():
     return bool(_상태)
+
+
+def 언어_지시(언어: str | None) -> str | None:
+    """선택한 언어로 답하라는 시스템 지시를 만든다.
+
+    언어가 없거나 답변_언어에 없는 코드면 None을 돌려준다 (기존처럼 지시 없이 답함).
+    """
+    이름 = 답변_언어.get((언어 or "").strip().lower())
+    if not 이름:
+        return None
+    return (
+        f"Write your entire answer in {이름}, even if the question is written in another language. "
+        "Keep code, commands, file names and proper nouns unchanged."
+    )
 
 
 def 질문하기(질문: str, 시스템_지시: str | None = None) -> dict:

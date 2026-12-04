@@ -15,9 +15,25 @@ import streamlit as st
 허용_확장자 = ["jpg", "jpeg", "png", "webp"]
 요청_제한_시간 = 30
 
-st.set_page_config(page_title="CNN 이미지 분류", layout="wide")
-
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
+from common import 문구, 언어_선택_표시, 페이지_설정
+
+# 백엔드가 돌려주는 원래 라벨(한국어)과 오류 메시지는 그대로 두고, 화면에 보일 때만 번역한다.
+라벨_문구 = {"강아지": "CNN_강아지", "고양이": "CNN_고양이", "불확실": "CNN_불확실"}
+오류_문구 = {
+    "빈 파일입니다.": "CNN_빈파일",
+    "이미지 파일을 읽을 수 없습니다. JPG, PNG, WEBP 파일인지 확인해 주세요.": "CNN_이미지읽기오류",
+    "파일이 너무 큽니다. 10MB 이하만 올릴 수 있습니다.": "CNN_파일과다",
+}
+
+페이지_설정("CNN_제목", layout="wide")
+
+언어_선택_표시()
+
+
+def 라벨_표시(라벨):
+    return 문구(라벨_문구[라벨]) if 라벨 in 라벨_문구 else 라벨
+
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -43,18 +59,20 @@ def 분류_실행(파일이름, 바이트):
             timeout=요청_제한_시간,
         )
     except requests.ConnectionError:
-        st.error("백엔드 서버에 연결할 수 없습니다. 서버가 켜져 있는지 확인해 주세요.")
+        st.error(문구("공통_연결오류"))
         return None
     except requests.Timeout:
-        st.error("서버 응답이 너무 오래 걸립니다. 잠시 후 다시 시도해 주세요.")
+        st.error(문구("공통_시간초과"))
         return None
 
     if 응답.status_code != 200:
         try:
-            상세 = 응답.json().get("detail", "알 수 없는 오류")
+            상세 = 응답.json().get("detail", 문구("공통_알수없는오류"))
         except ValueError:
-            상세 = "알 수 없는 오류"
-        st.error(f"분류에 실패했습니다 ({응답.status_code}): {상세}")
+            상세 = 문구("공통_알수없는오류")
+        if isinstance(상세, str) and 상세 in 오류_문구:
+            상세 = 문구(오류_문구[상세])
+        st.error(문구("CNN_분류실패", 코드=응답.status_code, 상세=상세))
         return None
 
     return 응답.json()
@@ -65,9 +83,9 @@ def 열지도_그리기(열지도):
     그림 = go.Figure(data=[go.Surface(z=값, colorscale="Viridis", showscale=False)])
     그림.update_layout(
         scene=dict(
-            xaxis_title="가로",
-            yaxis_title="세로",
-            zaxis_title="집중도",
+            xaxis_title=문구("CNN_가로"),
+            yaxis_title=문구("CNN_세로"),
+            zaxis_title=문구("CNN_집중도"),
             yaxis=dict(autorange="reversed"),
         ),
         margin=dict(l=0, r=0, t=10, b=0),
@@ -76,7 +94,7 @@ def 열지도_그리기(열지도):
     return 그림
 
 
-@st.dialog("분류 결과", width="large")
+@st.dialog(문구("CNN_결과제목"), width="large")
 def 결과_창(결과, 파일이름, 바이트):
     사진칸, 내용칸 = st.columns([1, 1], gap="large")
 
@@ -85,17 +103,17 @@ def 결과_창(결과, 파일이름, 바이트):
 
     with 내용칸:
         if 결과["라벨"] == "불확실":
-            st.warning("강아지인지 고양이인지 판단하기 어려운 사진입니다.")
+            st.warning(문구("CNN_불확실안내"))
 
         왼쪽, 오른쪽 = st.columns(2)
-        왼쪽.metric("판정", 결과["라벨"])
-        오른쪽.metric("신뢰도", f"{결과['신뢰도']:.1%}")
+        왼쪽.metric(문구("CNN_판정"), 라벨_표시(결과["라벨"]))
+        오른쪽.metric(문구("CNN_신뢰도"), f"{결과['신뢰도']:.1%}")
 
-        탭_점수, 탭_상위, 탭_열지도 = st.tabs(["그룹별 점수", "ImageNet 상위 5개", "모델이 주목한 곳"])
+        탭_점수, 탭_상위, 탭_열지도 = st.tabs([문구("CNN_탭점수"), 문구("CNN_탭상위"), 문구("CNN_탭열지도")])
 
         with 탭_점수:
             for 이름, 점수 in 결과["그룹_점수"].items():
-                st.progress(min(max(점수, 0.0), 1.0), text=f"{이름} {점수:.1%}")
+                st.progress(min(max(점수, 0.0), 1.0), text=f"{라벨_표시(이름)} {점수:.1%}")
 
         with 탭_상위:
             for 항목 in 결과["상위5"]:
@@ -107,14 +125,14 @@ def 결과_창(결과, 파일이름, 바이트):
         with 탭_열지도:
             if 결과.get("열지도"):
                 st.plotly_chart(열지도_그리기(결과["열지도"]), use_container_width=True)
-                st.caption("가로와 세로는 사진 위의 위치이고, 높이는 모델이 그 위치를 얼마나 근거로 삼았는지를 나타냅니다.")
+                st.caption(문구("CNN_열지도설명"))
             else:
-                st.info("열지도 데이터가 없습니다.")
+                st.info(문구("CNN_열지도없음"))
 
 스타일_적용()
 
-st.title("CNN 이미지 분류")
-st.caption("ResNet-18은 사진 한 장을 보고 라벨 하나를 돌려줍니다.")
+st.title(문구("CNN_제목"))
+st.caption(문구("CNN_설명"))
 
 왼쪽, 오른쪽 = st.columns([1, 1], gap="large")
 
@@ -122,26 +140,26 @@ st.caption("ResNet-18은 사진 한 장을 보고 라벨 하나를 돌려줍니�
 바이트 = None
 
 with 왼쪽:
-    방식 = st.radio("이미지 선택 방법", ["샘플 이미지", "직접 업로드"], horizontal=True)
+    방식 = st.radio(문구("CNN_선택방법"), ["CNN_샘플이미지", "CNN_직접업로드"], format_func=문구, horizontal=True)
 
-    if 방식 == "직접 업로드":
-        업로드 = st.file_uploader("강아지 또는 고양이 사진을 올려 주세요", type=허용_확장자)
+    if 방식 == "CNN_직접업로드":
+        업로드 = st.file_uploader(문구("CNN_업로드안내"), type=허용_확장자)
         if 업로드 is not None:
             파일이름 = 업로드.name
             바이트 = 업로드.getvalue()
     else:
         샘플들 = 샘플_목록()
         if not 샘플들:
-            st.info("data/sample_images/ 폴더에 샘플 이미지가 없습니다.")
+            st.info(문구("CNN_샘플없음"))
         else:
-            선택 = st.selectbox("샘플 이미지", 샘플들, format_func=lambda 경로: 경로.name)
+            선택 = st.selectbox(문구("CNN_샘플이미지"), 샘플들, format_func=lambda 경로: 경로.name)
             파일이름 = 선택.name
             바이트 = 선택.read_bytes()
 
-    실행 = st.button("분류하기", type="primary", disabled=not 바이트)
+    실행 = st.button(문구("CNN_분류하기"), type="primary", disabled=not 바이트)
 
     if "최근_분류" in st.session_state and "바이트" in st.session_state["최근_분류"]:
-        if st.button("마지막 결과 다시 보기"):
+        if st.button(문구("CNN_다시보기")):
             최근 = st.session_state["최근_분류"]
             결과_창(최근["결과"], 최근["파일이름"], 최근["바이트"])
 
@@ -149,10 +167,10 @@ with 오른쪽:
     if 바이트:
         st.image(바이트, caption=파일이름, use_container_width=True)
     else:
-        st.info("왼쪽에서 사진을 고르면 여기에 미리보기가 나타납니다.")
+        st.info(문구("CNN_미리보기안내"))
 
 if 실행 and 바이트:
-    with st.spinner("분석 중입니다..."):
+    with st.spinner(문구("CNN_분석중")):
         결과 = 분류_실행(파일이름, 바이트)
     if 결과:
         st.session_state["최근_분류"] = {"결과": 결과, "파일이름": 파일이름, "바이트": 바이트}
