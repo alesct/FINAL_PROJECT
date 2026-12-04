@@ -17,8 +17,7 @@ import streamlit as st
 
 st.set_page_config(page_title="CNN 이미지 분류", layout="wide")
 
-from common import 공통_시작
-from common import 로고_표시
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -113,6 +112,7 @@ def 결과_창(결과, 파일이름, 바이트):
                 st.info("열지도 데이터가 없습니다.")
 
 스타일_적용()
+공통_시작(언어_선택=False, 야간_선택=True)
 
 st.title("CNN 이미지 분류")
 st.caption("ResNet-18은 사진 한 장을 보고 라벨 하나를 돌려줍니다.")
@@ -161,3 +161,4 @@ if 실행 and 바이트:
         
 
 로고_표시()
+공통_푸터_표시()

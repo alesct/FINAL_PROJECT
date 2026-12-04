@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 import streamlit as st
+from common import 공통_푸터_표시, 상태_준비, 도구_표시, 테마_적용
 
 현재_폴더 = Path(__file__).resolve().parent
 에셋_폴더 = 현재_폴더 / "assets"
@@ -121,7 +122,10 @@ def 푸터_html():
     )
 
 
+상태_준비()
+도구_표시(언어_선택=False, 야간_선택=True)
 스타일_적용()
+테마_적용()
 
 st.markdown(머리말_html(), unsafe_allow_html=True)
 
@@ -133,4 +137,4 @@ for 열, 모듈 in zip(열들, 모듈_목록):
 
 st.markdown(흐름_html(), unsafe_allow_html=True)
 st.markdown(바로가기_html(), unsafe_allow_html=True)
-st.markdown(푸터_html(), unsafe_allow_html=True)
+공통_푸터_표시()

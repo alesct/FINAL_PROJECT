@@ -21,7 +21,7 @@ import streamlit as st
 
 st.set_page_config(page_title="RAG 검색", layout="centered")
 
-from common import 로고_표시
+from common import 로고_표시, 공통_시작, 공통_푸터_표시
 
 def 스타일_적용():
     if 스타일_파일.exists():
@@ -69,6 +69,7 @@ def 근거_표시(근거들):
 
 
 스타일_적용()
+공통_시작(언어_선택=False, 야간_선택=True)
 
 st.title("RAG 검색")
 st.caption("앱 설명 문서에서 관련 내용을 찾아, 그 근거를 바탕으로 Gemini가 답합니다.")
@@ -104,3 +105,4 @@ if st.button("실행", type="primary", disabled=not 질문.strip()):
             
             
 로고_표시()
+공통_푸터_표시()
