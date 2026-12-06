@@ -16,7 +16,7 @@ import streamlit as st
 요청_제한_시간 = 30
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
-from common import 문구, 언어_선택_표시, 페이지_설정
+from common import 문구, 페이지_설정
 
 # 백엔드가 돌려주는 원래 라벨(한국어)과 오류 메시지는 그대로 두고, 화면에 보일 때만 번역한다.
 라벨_문구 = {"강아지": "CNN_강아지", "고양이": "CNN_고양이", "불확실": "CNN_불확실"}
@@ -28,7 +28,6 @@ from common import 문구, 언어_선택_표시, 페이지_설정
 
 페이지_설정("CNN_제목", layout="wide")
 
-언어_선택_표시()
 
 
 def 라벨_표시(라벨):

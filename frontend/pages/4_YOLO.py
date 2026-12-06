@@ -16,7 +16,7 @@ import streamlit as st
 요청_제한_시간 = 60
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
-from common import 문구, 언어_선택_표시, 페이지_설정
+from common import 문구, 페이지_설정
 from translation import 번역표
 
 # 백엔드 오류 메시지(detail)는 그대로 받고, 화면에 보일 때만 번역한다. 모르는 메시지는 그대로 둔다.
@@ -28,7 +28,6 @@ from translation import 번역표
 
 페이지_설정("YOLO_제목", layout="wide")
 
-언어_선택_표시()
 
 
 def 물체_이름(영문, 원래_라벨):

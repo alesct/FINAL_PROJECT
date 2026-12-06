@@ -6,7 +6,7 @@ import requests
 from pathlib import Path
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
-from common import 문구, 언어_선택_표시
+from common import 문구, 상태_준비
 
 # ==========================================
 # 1. CONFIGURATION
@@ -50,7 +50,8 @@ def get_api_data(endpoint):
 # 4. PAGE HEADER
 # ==========================================
 
-언어_선택_표시()
+# 언어 선택은 홈페이지에서만 한다. 주소(?lang=)와 세션에 저장된 언어를 불러온다.
+상태_준비()
 
 st.markdown(f"""
 <div class="hero">

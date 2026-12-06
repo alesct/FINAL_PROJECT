@@ -18,11 +18,10 @@ import streamlit as st
 오류_문구 = {400: "공통_입력오류", 422: "공통_입력오류", 429: "공통_요청과다"}
 
 from common import 로고_표시, 공통_시작, 공통_푸터_표시
-from common import 문구, 언어_선택_표시, 페이지_설정
+from common import 문구, 페이지_설정
 
 페이지_설정("모듈1제목", layout="centered")
 
-언어_선택_표시()
 
 def 스타일_적용():
     if 스타일_파일.exists():
