@@ -24,7 +24,7 @@ FastAPI + Streamlit 구조로 서비스하고, n8n으로 자동화했으며, Doc
 
 <!-- TODO(Nicole): 앱 배포 후 "준비 중"을 실제 링크로 교체할 것. 예:
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://YOUR-APP.streamlit.app) -->
-**라이브 데모:** _Streamlit Community Cloud 배포 준비 중_
+**라이브 데모:** https://ai-analysis-notebook.streamlit.app/
 
 [아키텍처](#architecture) · [주요 기능](#features) · [시작하기](#getting-started) · [API](#usage) · [팀 구성](#team) · [협업 방식](#how-we-worked)
 
@@ -40,7 +40,7 @@ FastAPI + Streamlit 구조로 서비스하고, n8n으로 자동화했으며, Doc
 
 ---
 
-## 📑 목차
+## 목차
 
 | | |
 |---|---|
