@@ -240,7 +240,7 @@ sequenceDiagram
 
 ### FAQ 자동 답변 (n8n)
 
-![n8n](images/wf.png)
+![n8n](n8n/images/wf.png)
 
 방문자가 홈 페이지의 FAQ 양식을 제출하면, 질문은 데이터베이스에 저장되는 데 그치지 않습니다. **n8n 워크플로우**("분석 노트 · FAQ 자동 답변")가 곧바로 이메일로 답변을 보냅니다.
 
