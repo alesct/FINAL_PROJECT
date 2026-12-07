@@ -169,7 +169,7 @@ flowchart TB
         D1 --> D3["streamlit run app.py<br/>0.0.0.0:7860"]
     end
 
-    subgraph CLOUD["☁️ Streamlit Community Cloud (라이브 데모)"]
+    subgraph CLOUD[" Streamlit Community Cloud (라이브 데모)"]
         direction TB
         C1["frontend/streamlit_app.py<br/>(런처)"] --> C2["uvicorn을 서브프로세스로<br/>한 번 실행하고 준비될 때까지 대기"]
         C1 --> C3["app.py를 수정 없이 실행"]
@@ -239,6 +239,8 @@ sequenceDiagram
 - pandas와 scikit-learn을 이용한 `titanic.csv` / `test.csv` 기반 **Titanic 생존 예측 모델링**.
 
 ### FAQ 자동 답변 (n8n)
+
+![n8n](images/wf.png)
 
 방문자가 홈 페이지의 FAQ 양식을 제출하면, 질문은 데이터베이스에 저장되는 데 그치지 않습니다. **n8n 워크플로우**("분석 노트 · FAQ 자동 답변")가 곧바로 이메일로 답변을 보냅니다.
 
